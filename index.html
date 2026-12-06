@@ -1,0 +1,1999 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Expanded PalizScript 0.14.0 native language reference: syntax, LLVM compilation, C/C++ ABI, packages, PSBridge, cross compilation, networking, and implementation limits.">
+<title>PalizScript — The Complete Language Reference</title>
+<style>
+:root{--bg:#f4f0ea;--paper:#fffdf9;--ink:#26232a;--muted:#746c75;--line:#e4d9df;--rose:#8c4e6d;--rose-soft:#f5e8ef;--plum:#292130;--code:#171923;--code-ink:#e7e5ed;--gold:#ab8754;--shadow:0 12px 40px rgba(44,29,39,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.76 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--rose);text-decoration:none}a:hover{text-decoration:underline}.topbar{background:var(--plum);color:#f4eaf1;padding:30px 28px 26px;border-bottom:3px solid var(--gold)}.topbar-inner{max-width:1440px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:11px;color:#d4b8cb}.topbar h1{font-family:Georgia,serif;font-weight:500;line-height:1.13;font-size:clamp(29px,4vw,48px);margin:8px 0;color:#fff4fb}.tagline{font-family:Georgia,serif;font-style:italic;color:#dfc4d5;font-size:19px;margin:6px 0 18px}.meta{display:flex;flex-wrap:wrap;gap:8px}.meta span{font-size:12px;border:1px solid #655367;border-radius:20px;padding:4px 10px;color:#e3d6e0}.layout{max-width:1440px;margin:28px auto;padding:0 22px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px}.sidebar{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 16px;box-shadow:var(--shadow)}.sidebar h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:0 0 12px}.toc{display:flex;flex-direction:column;gap:5px}.toc a{font-size:12px;line-height:1.4;padding:5px 7px;border-radius:7px;color:#5b5059}.toc a:hover{background:var(--rose-soft);text-decoration:none;color:var(--rose)}.toc .toc-l2{padding-left:17px;font-size:11px;color:#817680}.content{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(24px,4vw,58px);box-shadow:var(--shadow);min-width:0}.content h1{font-family:Georgia,serif;font-size:29px;font-weight:500;line-height:1.25;color:var(--plum);margin:48px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}.content h1:first-child{margin-top:0}.content h2{font-size:21px;color:#644257;margin:34px 0 12px}.content h3{font-size:17px;color:#715d6c;margin:24px 0 8px}.content p{margin:12px 0}.content li{margin:5px 0}.content ul,.content ol{padding-left:26px}.content blockquote{margin:20px 0;padding:12px 18px;background:var(--rose-soft);border-left:3px solid var(--rose);color:#594754}.content hr{border:0;border-top:1px solid var(--line);margin:35px 0}.content strong{color:#382c36}.content table{width:100%;border-collapse:collapse;display:block;overflow:auto;margin:20px 0 25px;font-size:14px}.content th,.content td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}.content th{background:#f6edf2;color:#583b50}.content tr:nth-child(even) td{background:#fdf9fc}.content code:not(pre code){background:#f3edf1;color:#7b3d60;border-radius:5px;padding:2px 5px;font-size:.9em}.codeblock{background:var(--code);border-radius:12px;overflow:hidden;margin:17px 0 24px;border:1px solid #333341}.code-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#b9aabb;background:#222430;padding:7px 13px}.codeblock pre{margin:0;padding:17px 19px;overflow:auto;color:var(--code-ink);font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}.codeblock .hll{background:#373044}.codeblock .c,.codeblock .c1,.codeblock .cm{color:#9095a6}.codeblock .k,.codeblock .kd,.codeblock .kn{color:#d8a8ca}.codeblock .s,.codeblock .s1,.codeblock .s2{color:#c6d99c}.codeblock .m,.codeblock .mi,.codeblock .mf{color:#e8c58c}.codeblock .nf,.codeblock .nb{color:#91c8db}.content img{max-width:100%;border-radius:10px}.footer{max-width:1440px;margin:0 auto 34px;padding:0 22px;color:var(--muted);font-size:12px;text-align:center}.print-button{position:fixed;right:22px;bottom:22px;border:0;border-radius:24px;padding:11px 16px;background:var(--rose);color:white;box-shadow:var(--shadow);cursor:pointer}@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:0;max-height:290px}.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:24px}}@media(max-width:520px){.layout{padding:0 10px;margin:12px auto}.topbar{padding:22px 16px}.content{padding:18px}.toc{grid-template-columns:1fr}.content h1{font-size:24px}.content h2{font-size:19px}}.content pre{background:var(--code);color:var(--code-ink);border-radius:12px;padding:17px 19px;overflow:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}.content pre code{color:inherit;background:transparent;padding:0}.content table{display:block;overflow:auto}.content h1[id^="28-"],.content h1[id^="29-"],.content h1[id^="30-"],.content h1[id^="31-"],.content h1[id^="32-"],.content h1[id^="33-"],.content h1[id^="34-"],.content h1[id^="35-"],.content h1[id^="36-"]{scroll-margin-top:80px}@media print{body{background:white}.topbar{background:#fff;color:#222;border-bottom:1px solid #999;padding:10px}.topbar h1,.tagline,.meta span,.eyebrow{color:#222}.layout{display:block;margin:0;padding:0}.sidebar,.print-button{display:none}.content{box-shadow:none;border:0;padding:0}.codeblock{break-inside:avoid}.codeblock pre{white-space:pre-wrap}.footer{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+<div class="eyebrow">A Systems Programming Language</div>
+<h1>PalizScript<br>The Complete Language Reference</h1>
+<div class="tagline">Based on a Love Story.</div>
+<div class="meta"><span>Reference v0.14.0</span><span>Expanded GitHub Edition</span><span>36 Chapters</span><span>Native .pali Syntax</span><span>LLVM Backend</span><span>Networking · Systems · C ABI</span><span>English Edition · Updated 2026-12-06</span></div>
+</div></header>
+<div class="layout">
+<aside class="sidebar"><h2>Contents</h2><nav class="toc"><a class="toc-l2" href="#the-complete-language-reference-native-llvm-edition">The Complete Language Reference — Native LLVM Edition</a><a class="toc-l2" href="#about-this-manual">About this manual</a><a class="toc-l2" href="#contents">Contents</a><a class="toc-l1" href="#1-what-palizscript-is">1. What PalizScript is</a><a class="toc-l2" href="#11-design-goals">1.1 Design goals</a><a class="toc-l2" href="#12-what-palizscript-is-not">1.2 What PalizScript is not</a><a class="toc-l1" href="#2-installation-and-toolchain">2. Installation and toolchain</a><a class="toc-l2" href="#21-requirements">2.1 Requirements</a><a class="toc-l2" href="#22-install-from-a-source-checkout">2.2 Install from a source checkout</a><a class="toc-l1" href="#3-your-first-program">3. Your first program</a><a class="toc-l1" href="#4-source-files-comments-and-formatting">4. Source files, comments, and formatting</a><a class="toc-l2" href="#41-file-extension">4.1 File extension</a><a class="toc-l2" href="#42-comments">4.2 Comments</a><a class="toc-l2" href="#43-no-c-statement-terminators-or-block-braces">4.3 No C statement terminators or block braces</a><a class="toc-l2" href="#44-indentation">4.4 Indentation</a><a class="toc-l1" href="#5-a-realm-and-target-declarations">5. A realm and target declarations</a><a class="toc-l2" href="#51-targets">5.1 Targets</a><a class="toc-l2" href="#52-target-architecture">5.2 Target architecture</a><a class="toc-l2" href="#53-metadata">5.3 Metadata</a><a class="toc-l2" href="#54-imports-and-linker-directives">5.4 Imports and linker directives</a><a class="toc-l1" href="#6-primitive-and-c-abi-types">6. Primitive and C ABI types</a><a class="toc-l2" href="#61-scalar-types">6.1 Scalar types</a><a class="toc-l2" href="#62-c-abi-scalar-names">6.2 C ABI scalar names</a><a class="toc-l2" href="#63-integer-literal-suffixes">6.3 Integer literal suffixes</a><a class="toc-l2" href="#64-boolean-and-null-literals">6.4 Boolean and null literals</a><a class="toc-l2" href="#65-strings-and-character-literals">6.5 Strings and character literals</a><a class="toc-l1" href="#7-variables-constants-and-arrays">7. Variables, constants, and arrays</a><a class="toc-l2" href="#71-local-variables">7.1 Local variables</a><a class="toc-l2" href="#72-assignment">7.2 Assignment</a><a class="toc-l2" href="#73-global-variables-and-constants">7.3 Global variables and constants</a><a class="toc-l2" href="#74-fixed-arrays">7.4 Fixed arrays</a><a class="toc-l1" href="#8-expressions-and-operators">8. Expressions and operators</a><a class="toc-l2" href="#81-arithmetic">8.1 Arithmetic</a><a class="toc-l2" href="#82-comparisons">8.2 Comparisons</a><a class="toc-l2" href="#83-logical-operators">8.3 Logical operators</a><a class="toc-l2" href="#84-bitwise-operators">8.4 Bitwise operators</a><a class="toc-l2" href="#85-unary-and-pointer-operators">8.5 Unary and pointer operators</a><a class="toc-l2" href="#86-member-access-and-calls">8.6 Member access and calls</a><a class="toc-l2" href="#87-casts">8.7 Casts</a><a class="toc-l2" href="#88-size-measurement">8.8 Size measurement</a><a class="toc-l2" href="#89-operator-precedence">8.9 Operator precedence</a><a class="toc-l1" href="#9-functions-and-entry-points">9. Functions and entry points</a><a class="toc-l2" href="#91-user-functions">9.1 User functions</a><a class="toc-l2" href="#92-entry-point">9.2 Entry point</a><a class="toc-l2" href="#93-calling-a-function">9.3 Calling a function</a><a class="toc-l1" href="#10-control-flow">10. Control flow</a><a class="toc-l2" href="#101-conditional-when">10.1 Conditional: when</a><a class="toc-l2" href="#102-multiple-branches">10.2 Multiple branches</a><a class="toc-l2" href="#103-conditional-loop-during">10.3 Conditional loop: during</a><a class="toc-l2" href="#104-counted-loop-repeat">10.4 Counted loop: repeat</a><a class="toc-l2" href="#105-infinite-loop-forever">10.5 Infinite loop: forever</a><a class="toc-l2" href="#106-loop-control">10.6 Loop control</a><a class="toc-l1" href="#11-layouts-packed-data-and-choices">11. Layouts, packed data, and choices</a><a class="toc-l2" href="#111-layout">11.1 layout</a><a class="toc-l2" href="#112-packed-layouts">11.2 Packed layouts</a><a class="toc-l2" href="#113-bit-fields">11.3 Bit-fields</a><a class="toc-l2" href="#114-choice-enum">11.4 choice (enum)</a><a class="toc-l2" href="#115-type-aliases">11.5 Type aliases</a><a class="toc-l1" href="#12-pointers-and-memory-access">12. Pointers and memory access</a><a class="toc-l2" href="#121-pointer-type-constructors">12.1 Pointer type constructors</a><a class="toc-l2" href="#122-taking-an-address">12.2 Taking an address</a><a class="toc-l2" href="#123-loading-and-storing-through-a-pointer">12.3 Loading and storing through a pointer</a><a class="toc-l2" href="#124-pointer-arithmetic-and-indexing">12.4 Pointer arithmetic and indexing</a><a class="toc-l2" href="#125-ownership-and-lifetime">12.5 Ownership and lifetime</a><a class="toc-l1" href="#13-callbacks-and-function-values">13. Callbacks and function values</a><a class="toc-l1" href="#14-built-in-systems-algorithms">14. Built-in systems algorithms</a><a class="toc-l2" href="#141-internet-checksum">14.1 Internet checksum</a><a class="toc-l2" href="#142-crc-32">14.2 CRC-32</a><a class="toc-l2" href="#143-byte-swapping">14.3 Byte swapping</a><a class="toc-l2" href="#144-ipv4-prefix-comparison">14.4 IPv4 prefix comparison</a><a class="toc-l2" href="#145-mac-multicast-bit">14.5 MAC multicast bit</a><a class="toc-l2" href="#146-bit-rotations">14.6 Bit rotations</a><a class="toc-l2" href="#147-memory-alignment">14.7 Memory alignment</a><a class="toc-l1" href="#15-c-interoperability">15. C interoperability</a><a class="toc-l2" href="#151-including-a-c-header">15.1 Including a C header</a><a class="toc-l2" href="#152-declaring-a-c-function">15.2 Declaring a C function</a><a class="toc-l2" href="#153-declaring-an-opaque-c-type">15.3 Declaring an opaque C type</a><a class="toc-l2" href="#154-external-structures-and-enums">15.4 External structures and enums</a><a class="toc-l2" href="#155-external-globals">15.5 External globals</a><a class="toc-l2" href="#156-linker-declarations">15.6 Linker declarations</a><a class="toc-l1" href="#16-local-cc-packages">16. Local C/C++ packages</a><a class="toc-l2" href="#161-package-layout">16.1 Package layout</a><a class="toc-l2" href="#162-importing-a-package">16.2 Importing a package</a><a class="toc-l2" href="#163-package-manifest">16.3 Package manifest</a><a class="toc-l2" href="#164-source-packages-and-binary-packages">16.4 Source packages and binary packages</a><a class="toc-l2" href="#165-build-a-local-package">16.5 Build a local package</a><a class="toc-l1" href="#17-psbridge-translating-c-headers">17. PSBridge: translating C headers</a><a class="toc-l2" href="#171-why-a-target-is-required">17.1 Why a target is required</a><a class="toc-l2" href="#172-basic-command">17.2 Basic command</a><a class="toc-l2" href="#173-cross-target-header-analysis">17.3 Cross-target header analysis</a><a class="toc-l2" href="#174-what-psbridge-can-translate">17.4 What PSBridge can translate</a><a class="toc-l2" href="#175-what-still-needs-a-wrapper">17.5 What still needs a wrapper</a><a class="toc-l2" href="#176-exact-meaning-of-translation">17.6 Exact meaning of translation</a><a class="toc-l1" href="#18-c-libraries-through-a-c-abi-adapter">18. C++ libraries through a C ABI adapter</a><a class="toc-l1" href="#19-declarative-network-monitoring">19. Declarative network monitoring</a><a class="toc-l2" href="#191-minimal-monitor">19.1 Minimal monitor</a><a class="toc-l2" href="#192-interface-selection">19.2 Interface selection</a><a class="toc-l2" href="#193-packet-predicates">19.3 Packet predicates</a><a class="toc-l2" href="#194-report-action">19.4 Report action</a><a class="toc-l2" href="#195-monitor-limitations-in-v014">19.5 Monitor limitations in v0.14</a><a class="toc-l1" href="#20-firewall-example-palizscript-and-equivalent-c">20. Firewall example: PalizScript and equivalent C</a><a class="toc-l2" href="#201-palizscript-version">20.1 PalizScript version</a><a class="toc-l2" href="#202-c-version-using-the-same-capture-adapter">20.2 C version using the same capture adapter</a><a class="toc-l2" href="#203-independent-c-version-using-libpcap-directly">20.3 Independent C version using libpcap directly</a><a class="toc-l2" href="#204-build-both-programs-on-linux">20.4 Build both programs on Linux</a><a class="toc-l2" href="#205-build-on-macos">20.5 Build on macOS</a><a class="toc-l2" href="#206-build-on-windows">20.6 Build on Windows</a><a class="toc-l2" href="#207-why-the-palizscript-version-is-shorter">20.7 Why the PalizScript version is shorter</a><a class="toc-l2" href="#208-test-method-and-result">20.8 Test method and result</a><a class="toc-l2" href="#209-safety-and-visibility-limits">20.9 Safety and visibility limits</a><a class="toc-l1" href="#21-build-link-and-cross-compile">21. Build, link, and cross-compile</a><a class="toc-l2" href="#211-check-source">21.1 Check source</a><a class="toc-l2" href="#212-emit-llvm-ir">21.2 Emit LLVM IR</a><a class="toc-l2" href="#213-build-an-executable">21.3 Build an executable</a><a class="toc-l2" href="#214-emit-an-object-only">21.4 Emit an object only</a><a class="toc-l2" href="#215-cross-compilation">21.5 Cross compilation</a><a class="toc-l2" href="#216-mixed-language-package-linking">21.6 Mixed-language package linking</a><a class="toc-l2" href="#217-compatibility-c-backend">21.7 Compatibility C backend</a><a class="toc-l1" href="#22-linux-kernel-module-targets">22. Linux kernel module targets</a><a class="toc-l1" href="#23-compiler-command-reference">23. Compiler command reference</a><a class="toc-l2" href="#231-paliz---version">23.1 paliz --version</a><a class="toc-l2" href="#232-paliz-init-path">23.2 paliz init [path]</a><a class="toc-l2" href="#233-paliz-check-sourcepali">23.3 paliz check source.pali</a><a class="toc-l2" href="#234-paliz-emit-llvm-sourcepali--o-outputll">23.4 paliz emit-llvm source.pali -o output.ll</a><a class="toc-l2" href="#235-paliz-build-sourcepali">23.5 paliz build source.pali</a><a class="toc-l2" href="#236-paliz-run-sourcepali">23.6 paliz run source.pali</a><a class="toc-l2" href="#237-paliz-algorithms">23.7 paliz algorithms</a><a class="toc-l2" href="#238-psbridge">23.8 psbridge</a><a class="toc-l2" href="#239-pscc-legacy">23.9 pscc-legacy</a><a class="toc-l1" href="#24-errors-diagnostics-and-troubleshooting">24. Errors, diagnostics, and troubleshooting</a><a class="toc-l2" href="#241-unknown-type">24.1 Unknown type</a><a class="toc-l2" href="#242-import-not-found">24.2 Import not found</a><a class="toc-l2" href="#243-linker-cannot-find-a-library">24.3 Linker cannot find a library</a><a class="toc-l2" href="#244-clang-cannot-parse-a-c-header">24.4 Clang cannot parse a C header</a><a class="toc-l2" href="#245-llvm-target-unavailable">24.5 LLVM target unavailable</a><a class="toc-l2" href="#246-packet-monitor-opens-no-interface">24.6 Packet monitor opens no interface</a><a class="toc-l2" href="#247-packet-monitor-receives-no-matching-packets">24.7 Packet monitor receives no matching packets</a><a class="toc-l1" href="#25-current-implementation-boundaries">25. Current implementation boundaries</a><a class="toc-l1" href="#26-compact-grammar-reference">26. Compact grammar reference</a><a class="toc-l1" href="#27-quick-reference">27. Quick reference</a><a class="toc-l2" href="#minimal-program">Minimal program</a><a class="toc-l2" href="#function">Function</a><a class="toc-l2" href="#conditional">Conditional</a><a class="toc-l2" href="#loop">Loop</a><a class="toc-l2" href="#structure">Structure</a><a class="toc-l2" href="#callback">Callback</a><a class="toc-l2" href="#pointer">Pointer</a><a class="toc-l2" href="#c-library">C library</a><a class="toc-l2" href="#packet-monitor">Packet monitor</a><a class="toc-l2" href="#main-build-commands">Main build commands</a><a class="toc-l1" href="#28-compilation-pipeline-and-generated-artifacts">28. Compilation pipeline and generated artifacts</a><a class="toc-l1" href="#29-foreign-abi-and-memory-boundaries">29. Foreign ABI and memory boundaries</a><a class="toc-l1" href="#30-local-package-manifest-and-resolution-contract">30. Local package manifest and resolution contract</a><a class="toc-l1" href="#31-psbridge-binding-generation-target-identity-and-reports">31. PSBridge: binding generation, target identity, and reports</a><a class="toc-l1" href="#32-c-libraries-and-a-stable-c-abi-adapter">32. C++ libraries and a stable C ABI adapter</a><a class="toc-l1" href="#33-native-build-linker-and-cross-compilation-contract">33. Native build, linker, and cross-compilation contract</a><a class="toc-l1" href="#34-declarative-packet-monitor-runtime-model-and-constraints">34. Declarative packet monitor: runtime model and constraints</a><a class="toc-l1" href="#35-backend-and-interoperability-capability-matrix">35. Backend and interoperability capability matrix</a><a class="toc-l1" href="#36-release-and-production-validation-checklist">36. Release and production validation checklist</a></nav></aside>
+<main class="content"><h1 id="palizscript">PalizScript</h1>
+<h2 id="the-complete-language-reference-native-llvm-edition">The Complete Language Reference — Native LLVM Edition</h2>
+<h3 id="based-on-a-love-story">Based on a Love Story.</h3>
+<p><strong>A systems language for networking, low-level engineering, and precise control.</strong></p>
+<p>Reference version: <strong>PalizScript 0.14.0</strong><br />
+Source extension: <strong><code>.pali</code></strong><br />
+Primary compiler: <strong><code>paliz</code> / <code>pscc</code></strong><br />
+Native code-generation backend: <strong>LLVM</strong></p>
+<hr />
+<h2 id="about-this-manual">About this manual</h2>
+<p>This document describes the <code>.pali</code> language and toolchain accepted by PalizScript 0.14.0. This expanded GitHub edition keeps the original 27-chapter language reference and adds nine technical chapters covering compiler artifacts, ABI boundaries, package manifests, PSBridge workflows, C++ adapters, cross compilation, packet-monitor execution, backend limits, and production validation. It is a reference for the implemented release, not a roadmap or a release announcement.</p>
+<p>The reference distinguishes three layers:</p>
+<ol>
+<li><strong>PalizScript source language</strong> — the syntax written in <code>.pali</code> files.</li>
+<li><strong>Native compiler backend</strong> — the path that lowers checked PalizScript programs to LLVM IR and native object code.</li>
+<li><strong>Foreign libraries and platform services</strong> — existing C/C++ libraries, the system linker, libpcap/Npcap, and Linux Kbuild. These remain external components with their own ABIs and platform requirements.</li>
+</ol>
+<p>A feature is described as available only when it is implemented by this version. Examples that depend on a C library identify that dependency. Kernel modules and some ABI edge cases use the compatibility/Kbuild path rather than the direct LLVM user-space backend.</p>
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#1-what-palizscript-is">What PalizScript is</a></li>
+<li><a href="#2-installation-and-toolchain">Installation and toolchain</a></li>
+<li><a href="#3-your-first-program">Your first program</a></li>
+<li><a href="#4-source-files-comments-and-formatting">Source files, comments, and formatting</a></li>
+<li><a href="#5-a-realm-and-target-declarations">A realm and target declarations</a></li>
+<li><a href="#6-primitive-and-c-abi-types">Primitive and C ABI types</a></li>
+<li><a href="#7-variables-constants-and-arrays">Variables, constants, and arrays</a></li>
+<li><a href="#8-expressions-and-operators">Expressions and operators</a></li>
+<li><a href="#9-functions-and-entry-points">Functions and entry points</a></li>
+<li><a href="#10-control-flow">Control flow</a></li>
+<li><a href="#11-layouts-packed-data-and-choices">Layouts, packed data, and choices</a></li>
+<li><a href="#12-pointers-and-memory-access">Pointers and memory access</a></li>
+<li><a href="#13-callbacks-and-function-values">Callbacks and function values</a></li>
+<li><a href="#14-built-in-systems-algorithms">Built-in systems algorithms</a></li>
+<li><a href="#15-c-interoperability">C interoperability</a></li>
+<li><a href="#16-local-cc-packages">Local C/C++ packages</a></li>
+<li><a href="#17-psbridge-translating-c-headers">PSBridge: translating C headers</a></li>
+<li><a href="#18-c-libraries-through-a-c-abi-adapter">C++ libraries through a C ABI adapter</a></li>
+<li><a href="#19-declarative-network-monitoring">Declarative network monitoring</a></li>
+<li><a href="#20-firewall-example-palizscript-and-equivalent-c">Firewall example: PalizScript and equivalent C</a></li>
+<li><a href="#21-build-link-and-cross-compile">Build, link, and cross-compile</a></li>
+<li><a href="#22-linux-kernel-module-targets">Linux kernel module targets</a></li>
+<li><a href="#23-compiler-command-reference">Compiler command reference</a></li>
+<li><a href="#24-errors-diagnostics-and-troubleshooting">Errors, diagnostics, and troubleshooting</a></li>
+<li><a href="#25-current-implementation-boundaries">Current implementation boundaries</a></li>
+<li><a href="#26-compact-grammar-reference">Compact grammar reference</a></li>
+<li><a href="#27-quick-reference">Quick reference</a></li>
+<li><a href="#28-compilation-pipeline-and-generated-artifacts">28. Compilation pipeline and generated artifacts</a></li><li><a href="#29-foreign-abi-and-memory-boundaries">29. Foreign ABI and memory boundaries</a></li><li><a href="#30-local-package-manifest-and-resolution-contract">30. Local package manifest and resolution contract</a></li><li><a href="#31-psbridge-binding-generation-target-identity-and-reports">31. PSBridge: binding generation, target identity, and reports</a></li><li><a href="#32-c-libraries-and-a-stable-c-abi-adapter">32. C++ libraries and a stable C ABI adapter</a></li><li><a href="#33-native-build-linker-and-cross-compilation-contract">33. Native build, linker, and cross-compilation contract</a></li><li><a href="#34-declarative-packet-monitor-runtime-model-and-constraints">34. Declarative packet monitor: runtime model and constraints</a></li><li><a href="#35-backend-and-interoperability-capability-matrix">35. Backend and interoperability capability matrix</a></li><li><a href="#36-release-and-production-validation-checklist">36. Release and production validation checklist</a></li></ol>
+<hr />
+<h1 id="1-what-palizscript-is">1. What PalizScript is</h1>
+<p>PalizScript is a low-level systems programming language with its own <code>.pali</code> syntax. It is designed around explicit types, pointers, layouts, callbacks, network-oriented operations, and interoperability with existing C libraries.</p>
+<p>The standard user-space compilation path is:</p>
+<div class="codeblock"><div class="code-label">text</div><pre><code>.pali source
+    -&gt; PalizScript native syntax frontend
+    -&gt; internal syntax tree and semantic checks
+    -&gt; LLVM IR
+    -&gt; LLVM optimization pipeline
+    -&gt; native object file
+    -&gt; system linker driver
+    -&gt; executable
+</code></pre></div>
+<p>The default native backend does <strong>not</strong> translate a normal PalizScript program into C before code generation. LLVM emits the PalizScript object code directly. GCC or Clang may still be used as the final system linker driver and to compile imported C sources. Imported C and C++ libraries keep their original implementation and ABI.</p>
+<p>PalizScript is not self-hosting in this release: the compiler frontend and command-line tools are implemented in Python, and the native code generator uses <code>llvmlite</code>/LLVM.</p>
+<h2 id="11-design-goals">1.1 Design goals</h2>
+<ul>
+<li>Express low-level operations with a compact, readable syntax.</li>
+<li>Keep integer widths, pointer types, and data layouts explicit.</li>
+<li>Call existing C APIs without rewriting their implementations.</li>
+<li>Provide native networking rules that can lower to packet-capture filters.</li>
+<li>Generate native object files through LLVM.</li>
+<li>Make target architecture and sysroot explicit during cross compilation.</li>
+</ul>
+<h2 id="12-what-palizscript-is-not">1.2 What PalizScript is not</h2>
+<ul>
+<li>It is not a drop-in replacement for every C or C++ language feature.</li>
+<li>It does not automatically translate arbitrary C implementation code into PalizScript.</li>
+<li>Its packet <code>monitor</code> feature is a passive capture/report facility, not a traffic-blocking firewall.</li>
+<li>Its LLVM backend does not currently emit Linux kernel modules; kernel modules use the compatibility/Kbuild path.</li>
+</ul>
+<h1 id="2-installation-and-toolchain">2. Installation and toolchain</h1>
+<h2 id="21-requirements">2.1 Requirements</h2>
+<p>A typical user-space installation requires:</p>
+<ul>
+<li>Python 3.10 or newer.</li>
+<li>A supported <code>llvmlite</code> wheel (installed as a package dependency).</li>
+<li>GCC or Clang as the final native linker driver.</li>
+<li>Clang/LLVM when using PSBridge to inspect C headers.</li>
+<li>G++ or Clang++ only when a local package contains C++ implementation files.</li>
+</ul>
+<p>Packet monitoring additionally needs libpcap on Linux/macOS or Npcap on Windows. Cross compilation requires a matching target toolchain and sysroot.</p>
+<h2 id="22-install-from-a-source-checkout">2.2 Install from a source checkout</h2>
+<p>From the PalizScript repository root:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
+</code></pre></div>
+<p>For development and tests:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;.[bindgen,test]&quot;</span>
+python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q
+</code></pre></div>
+<p>Verify the command-line tools:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>--version
+pscc<span class="w"> </span>--version
+psbridge<span class="w"> </span>--help
+</code></pre></div>
+<p><code>paliz</code> is the primary native compiler and project CLI. <code>pscc</code> is a native compiler alias. <code>pscc-legacy</code> is retained for older <code>.ps</code> compatibility input. <code>psbridge</code> translates supported C declarations into PalizScript bindings. <code>psbind</code> is an older binding-generation utility.</p>
+<h1 id="3-your-first-program">3. Your first program</h1>
+<p>Create a file named <code>hello.pali</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>realm HelloPaliz
+target native
+
+start yields i32
+    give 0
+finish
+</code></pre></div>
+<p>Check the source:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>check<span class="w"> </span>hello.pali
+</code></pre></div>
+<p>Emit LLVM IR:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>emit-llvm<span class="w"> </span>hello.pali<span class="w"> </span>-o<span class="w"> </span>build/hello.ll
+</code></pre></div>
+<p>Build and run:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>build<span class="w"> </span>hello.pali<span class="w"> </span>--cc<span class="w"> </span>clang<span class="w"> </span>-O<span class="w"> </span><span class="m">2</span><span class="w"> </span>-o<span class="w"> </span>build/hello
+./build/hello
+</code></pre></div>
+<p>On Windows, the output normally has an <code>.exe</code> extension:</p>
+<div class="codeblock"><div class="code-label">powershell</div><pre><code><span class="n">paliz</span> <span class="n">build</span> <span class="n">hello</span><span class="p">.</span><span class="n">pali</span> <span class="p">-</span><span class="n">-cc</span> <span class="n">clang</span> <span class="n">-O</span> <span class="n">2</span> <span class="n">-o</span> <span class="n">build</span><span class="p">/</span><span class="n">hello</span><span class="p">.</span><span class="n">exe</span>
+<span class="p">.\</span><span class="n">build</span><span class="p">\</span><span class="n">hello</span><span class="p">.</span><span class="n">exe</span>
+</code></pre></div>
+<p>A successful <code>start</code> function returns an integer process status. Returning zero conventionally indicates success.</p>
+<h1 id="4-source-files-comments-and-formatting">4. Source files, comments, and formatting</h1>
+<h2 id="41-file-extension">4.1 File extension</h2>
+<p>Native PalizScript source files use the <code>.pali</code> extension. Older <code>.ps</code> examples belong to the legacy compatibility syntax and should not be used as the model for new native programs.</p>
+<h2 id="42-comments">4.2 Comments</h2>
+<p>A line may be commented with <code>#</code> or <code>//</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code># A full-line comment
+// Another full-line comment
+
+realm CommentExample
+target linux-user
+
+start yields i32
+    # Comments do not generate code.
+    give 0
+finish
+</code></pre></div>
+<p>The native frontend also passes ordinary C-style <code>//</code> comments to the underlying lexer where they appear in expressions or bodies. For portable source formatting, prefer full-line comments.</p>
+<h2 id="43-no-c-statement-terminators-or-block-braces">4.3 No C statement terminators or block braces</h2>
+<p>Native <code>.pali</code> statements do not end with semicolons. Blocks are closed with <code>finish</code>, not <code>}</code>.</p>
+<p>Correct:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>when ready
+    give 0
+finish
+</code></pre></div>
+<p>Not native PalizScript syntax:</p>
+<div class="codeblock"><div class="code-label">c</div><pre><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ready</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The compiler rejects C braces and semicolons in native source statements. C braces remain valid inside imported C files; they are not part of <code>.pali</code> syntax.</p>
+<h2 id="44-indentation">4.4 Indentation</h2>
+<p>Indentation is for readability. Block boundaries are determined by keywords and <code>finish</code>, not by indentation depth. Use consistent indentation so nested blocks are easy to inspect.</p>
+<h1 id="5-a-realm-and-target-declarations">5. A realm and target declarations</h1>
+<p>Every native program begins with a <code>realm</code> declaration.</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>realm PacketInspector
+target linux-user
+</code></pre></div>
+<p>The realm name identifies the compilation unit. It must be the first declaration in the file.</p>
+<h2 id="51-targets">5.1 Targets</h2>
+<p>The currently accepted target declarations are:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>target native
+target linux-user
+target kernel
+</code></pre></div>
+<ul>
+<li><code>native</code> selects the native host-oriented user-space target.</li>
+<li><code>linux-user</code> selects a Linux user-space program.</li>
+<li><code>kernel</code> describes a Linux kernel module project and uses <code>onload</code>/<code>onexit</code> entry points rather than <code>start</code>.</li>
+</ul>
+<p>The native LLVM backend currently supports user-space compilation. The kernel target is built through the C/Kbuild compatibility path.</p>
+<h2 id="52-target-architecture">5.2 Target architecture</h2>
+<p>An optional architecture declaration may be supplied:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>arch x86_64
+</code></pre></div>
+<p>For LLVM cross compilation, the target triple is normally selected on the build command with <code>--target-triple</code>; the installed LLVM build must contain the requested backend.</p>
+<h2 id="53-metadata">5.3 Metadata</h2>
+<p>The native frontend accepts the following project metadata and build directives:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>license &quot;GPL&quot;
+about &quot;A small network inspection utility&quot;
+</code></pre></div>
+<p><code>license</code> and <code>about</code> are metadata declarations. Kernel projects may also declare:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>onload ps_init
+onexit ps_exit
+</code></pre></div>
+<p><code>onload</code> and <code>onexit</code> identify the kernel module initialization and cleanup functions. The selected functions must exist in the module.</p>
+<h2 id="54-imports-and-linker-directives">5.4 Imports and linker directives</h2>
+<p>The native frontend accepts these top-level directives:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>use &quot;netkit&quot;
+header &lt;stdio.h&gt;
+link &quot;m&quot;
+search &quot;/opt/netkit/lib&quot;
+</code></pre></div>
+<ul>
+<li><code>use</code> imports a project-local package from <code>lib/</code>.</li>
+<li><code>header</code> adds a C header include.</li>
+<li><code>link</code> adds a library name to the linker command.</li>
+<li><code>search</code> adds a library search directory.</li>
+</ul>
+<p>For local packages, prefer <code>use</code>; see <a href="#16-local-cc-packages">Local C/C++ packages</a>.</p>
+<h1 id="6-primitive-and-c-abi-types">6. Primitive and C ABI types</h1>
+<p>PalizScript uses explicit type names. Numeric types carry their width and signedness in the type name.</p>
+<h2 id="61-scalar-types">6.1 Scalar types</h2>
+<table>
+<thead>
+<tr>
+  <th>Type</th>
+  <th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>void</code></td>
+  <td>No value / no return value</td>
+</tr>
+<tr>
+  <td><code>bool</code></td>
+  <td>Boolean value</td>
+</tr>
+<tr>
+  <td><code>char</code></td>
+  <td>Character-sized integer type</td>
+</tr>
+<tr>
+  <td><code>i8</code>, <code>i16</code>, <code>i32</code>, <code>i64</code></td>
+  <td>Signed integers</td>
+</tr>
+<tr>
+  <td><code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code></td>
+  <td>Unsigned integers</td>
+</tr>
+<tr>
+  <td><code>isize</code>, <code>usize</code></td>
+  <td>Signed/unsigned pointer-sized integers</td>
+</tr>
+<tr>
+  <td><code>f32</code>, <code>f64</code></td>
+  <td>IEEE floating-point types</td>
+</tr>
+</tbody>
+</table>
+<h2 id="62-c-abi-scalar-names">6.2 C ABI scalar names</h2>
+<p>For declarations that correspond to platform C types, PalizScript recognizes:</p>
+<ul>
+<li><code>c_schar</code>, <code>c_uchar</code></li>
+<li><code>c_short</code>, <code>c_ushort</code></li>
+<li><code>c_int</code>, <code>c_uint</code></li>
+<li><code>c_long</code>, <code>c_ulong</code></li>
+<li><code>c_longlong</code>, <code>c_ulonglong</code></li>
+<li><code>size_t</code>, <code>ssize_t</code>, <code>ptrdiff_t</code></li>
+<li><code>intptr_t</code>, <code>uintptr_t</code>, <code>wchar_t</code></li>
+</ul>
+<p>Use C ABI names when binding to a C header rather than assuming that a C implementation type has the same width on every platform. For example, <code>long</code> is 64-bit on common LP64 Unix ABIs but 32-bit on 64-bit Windows LLP64.</p>
+<h2 id="63-integer-literal-suffixes">6.3 Integer literal suffixes</h2>
+<p>Integer literals may use decimal, hexadecimal, binary, or octal notation. A width suffix can make the intended type explicit:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let small: u8 := 185u8
+let port: u16 := 443u16
+let counter: u32 := 100000u32
+let sequence: u64 := 0x123456789abcdef0u64
+let mask: u32 := 0b11110000u32
+</code></pre></div>
+<p>The supported suffixes are <code>u8</code>, <code>i8</code>, <code>u16</code>, <code>i16</code>, <code>u32</code>, <code>i32</code>, <code>u64</code>, <code>i64</code>, <code>usize</code>, and <code>isize</code>. Floating literals can use <code>f32</code> or <code>f64</code> suffixes.</p>
+<h2 id="64-boolean-and-null-literals">6.4 Boolean and null literals</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let enabled: bool := true
+let finished: bool := false
+let pointer: ref&lt;u8&gt; := none
+</code></pre></div>
+<p><code>none</code> is the native null-pointer literal. It is valid where a pointer is expected.</p>
+<h2 id="65-strings-and-character-literals">6.5 Strings and character literals</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let greeting: view&lt;char&gt; := &quot;hello&quot;
+let separator: char := &#39;:&#39;
+</code></pre></div>
+<p>A string literal is passed to C APIs as a pointer to its character data when the parameter type expects a compatible character pointer. The literal storage is not a mutable buffer.</p>
+<h1 id="7-variables-constants-and-arrays">7. Variables, constants, and arrays</h1>
+<h2 id="71-local-variables">7.1 Local variables</h2>
+<p>A local variable uses <code>let</code>, a name, a type, and an optional initializer:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let count: u32 := 0
+let port: u16 := 5353u16
+let active: bool := true
+</code></pre></div>
+<p>A declaration without an initializer creates an uninitialized local object:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let packet_size: usize
+</code></pre></div>
+<p>Initialize a value before reading it.</p>
+<h2 id="72-assignment">7.2 Assignment</h2>
+<p>The native assignment operator is <code>:=</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let attempts: u32 := 0
+attempts := attempts + 1
+attempts += 1
+</code></pre></div>
+<p>The frontend also accepts the optional word <code>set</code> before an assignment:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>set attempts := attempts + 1
+</code></pre></div>
+<p>Compound assignment operators supported by the internal expression grammar include <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>&amp;=</code>, <code>|=</code>, <code>^=</code>, <code>&lt;&lt;=</code>, and <code>&gt;&gt;=</code>.</p>
+<h2 id="73-global-variables-and-constants">7.3 Global variables and constants</h2>
+<p>At realm scope:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>global packet_count: u64 := 0
+constant default_port: u16 := 443u16
+</code></pre></div>
+<p>A <code>global</code> is mutable. A <code>constant</code> is immutable and requires an initializer.</p>
+<h2 id="74-fixed-arrays">7.4 Fixed arrays</h2>
+<p>The type constructor is <code>array&lt;ElementType, Length&gt;</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let header: array&lt;u8, 4&gt; := [ 0x45u8, 0x00u8, 0x00u8, 0x28u8 ]
+let mac: array&lt;u8, 6&gt; := [ 2u8, 0u8, 0u8, 0u8, 0u8, 1u8 ]
+</code></pre></div>
+<p><code>buffer&lt;ElementType, Length&gt;</code> is an alias for the same fixed-array type form.</p>
+<p>Array indexing uses square brackets:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let first_byte: u8 := header[0]
+header[1] := 0x10u8
+</code></pre></div>
+<p>The current native type syntax supports a fixed positive integer length. Dynamic arrays and general heap containers are not part of the v0.14 native language surface.</p>
+<h1 id="8-expressions-and-operators">8. Expressions and operators</h1>
+<p>Expressions support literals, variable names, calls, array indexing, member access, enum-qualified names, unary operations, casts, and binary operators.</p>
+<h2 id="81-arithmetic">8.1 Arithmetic</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let sum: u32 := 10u32 + 20u32
+let delta: i32 := 100i32 - 40i32
+let product: u32 := 8u32 * 8u32
+let quotient: u32 := 64u32 / 4u32
+let remainder: u32 := 17u32 % 5u32
+</code></pre></div>
+<h2 id="82-comparisons">8.2 Comparisons</h2>
+<p>The comparison operators are <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, and <code>&gt;=</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>when packet_length &gt;= 20
+    give 0
+finish
+</code></pre></div>
+<h2 id="83-logical-operators">8.3 Logical operators</h2>
+<p>The native words <code>and</code>, <code>or</code>, and <code>not</code> express logical operations:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>when connected and authenticated
+    report_status()
+finish
+
+when not ready or stopped
+    give 1
+finish
+</code></pre></div>
+<p><code>and</code> and <code>or</code> use short-circuit evaluation in the LLVM backend: the right-hand expression is evaluated only if needed to determine the result.</p>
+<h2 id="84-bitwise-operators">8.4 Bitwise operators</h2>
+<p>Bitwise operators are <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code>&lt;&lt;</code>, and <code>&gt;&gt;</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let flags: u32 := 0x12u32
+let masked: u32 := flags &amp; 0x0fu32
+let enabled: u32 := flags | 0x01u32
+let shifted: u32 := flags &lt;&lt; 2
+</code></pre></div>
+<h2 id="85-unary-and-pointer-operators">8.5 Unary and pointer operators</h2>
+<p>The expression grammar supports unary plus/minus, logical not, bitwise not, dereference, and address-of. The native source vocabulary also provides <code>address</code>, <code>load</code>, and <code>store</code>, described in <a href="#12-pointers-and-memory-access">Pointers and memory access</a>.</p>
+<h2 id="86-member-access-and-calls">8.6 Member access and calls</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let byte: u8 := packet.header.version
+let source: u8 := packet_ptr-&gt;source_a
+let status: i32 := initialize_device()
+</code></pre></div>
+<p>Use <code>.</code> for a value member and <code>-&gt;</code> for a pointer member.</p>
+<h2 id="87-casts">8.7 Casts</h2>
+<p>Native casts use <code>as</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let large: u64 := 512u64
+let small: u32 := large as u32
+</code></pre></div>
+<p>The compiler checks whether the cast expression is valid, but narrowing conversions can discard high-order bits. The programmer is responsible for range validation where required.</p>
+<h2 id="88-size-measurement">8.8 Size measurement</h2>
+<p>Use <code>measure(expression)</code> rather than C's <code>sizeof</code> spelling:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let size: usize := measure(packet)
+let header_size: usize := measure(header[0])
+</code></pre></div>
+<p>The expression form measures the type of the supplied expression. It is not a general compile-time layout reflection system.</p>
+<h2 id="89-operator-precedence">8.9 Operator precedence</h2>
+<p>From highest to lowest, the supported binary operator precedence is:</p>
+<p>| Level | Operators |
+|---|---|
+| Postfix | Function call <code>()</code>, index <code>[]</code>, member <code>.</code> / <code>-&gt;</code>, enum scope <code>::</code>, postfix <code>++</code> / <code>--</code> |
+| Unary | <code>!</code>, <code>~</code>, unary <code>-</code>, unary <code>+</code>, <code>*</code>, <code>&amp;</code>, prefix <code>++</code> / <code>--</code> |
+| Multiplicative | <code>*</code>, <code>/</code>, <code>%</code> |
+| Additive | <code>+</code>, <code>-</code> |
+| Shift | <code>&lt;&lt;</code>, <code>&gt;&gt;</code> |
+| Relational | <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code> |
+| Equality | <code>==</code>, <code>!=</code> |
+| Bitwise AND | <code>&amp;</code> |
+| Bitwise XOR | <code>^</code> |
+| Bitwise OR | <code>|</code> |
+| Logical AND | <code>&amp;&amp;</code> in the internal grammar; native <code>and</code> is lowered to it |
+| Logical OR | <code>||</code> in the internal grammar; native <code>or</code> is lowered to it |
+| Assignment | <code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>&amp;=</code>, <code>|=</code>, <code>^=</code>, <code>&lt;&lt;=</code>, <code>&gt;&gt;=</code> |</p>
+<p>Use parentheses to make complex expressions explicit.</p>
+<h1 id="9-functions-and-entry-points">9. Functions and entry points</h1>
+<h2 id="91-user-functions">9.1 User functions</h2>
+<p>A function begins with <code>action</code> and ends with <code>finish</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>action add(left: i32, right: i32) yields i32
+    give left + right
+finish
+</code></pre></div>
+<ul>
+<li>Parameters use <code>name: Type</code>.</li>
+<li><code>yields</code> declares the result type.</li>
+<li><code>give</code> returns a value.</li>
+<li>A <code>void</code> function may use <code>give</code> without an expression.</li>
+</ul>
+<p>Example with a void result:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>action reset_counter(counter: ref&lt;u32&gt;) yields void
+    store counter := 0u32
+    give
+finish
+</code></pre></div>
+<h2 id="92-entry-point">9.2 Entry point</h2>
+<p>A user-space program has one <code>start</code> block:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>start yields i32
+    give 0
+finish
+</code></pre></div>
+<p>If the result type is omitted, the native frontend uses <code>i32</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>start
+    give 0
+finish
+</code></pre></div>
+<p>A source file may contain only one <code>start</code> entry point. A <code>monitor</code> block creates its own entry point and therefore cannot be combined with <code>start</code> in the same source file.</p>
+<h2 id="93-calling-a-function">9.3 Calling a function</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>action checksum(data: view&lt;u8&gt;, length: usize) yields u16
+    give net.checksum16(address data[0], length)
+finish
+
+start yields i32
+    let bytes: array&lt;u8, 4&gt; := [ 0u8, 1u8, 2u8, 3u8 ]
+    let value: u16 := checksum(address bytes[0], 4)
+    give 0
+finish
+</code></pre></div>
+<h1 id="10-control-flow">10. Control flow</h1>
+<h2 id="101-conditional-when">10.1 Conditional: <code>when</code></h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>when packet_length == 0
+    give 1
+otherwise
+    give 0
+finish
+</code></pre></div>
+<h2 id="102-multiple-branches">10.2 Multiple branches</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>when status == 0
+    handle_success()
+otherwise when status == 1
+    handle_retry()
+otherwise
+    handle_failure()
+finish
+</code></pre></div>
+<p><code>otherwise when</code> may follow a <code>when</code>; <code>otherwise</code> is the final fallback branch.</p>
+<h2 id="103-conditional-loop-during">10.3 Conditional loop: <code>during</code></h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>during connected
+    poll_socket()
+finish
+</code></pre></div>
+<p>The condition is evaluated before each iteration.</p>
+<h2 id="104-counted-loop-repeat">10.4 Counted loop: <code>repeat</code></h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>repeat index: u32 from 0 until 8
+    process(index)
+finish
+</code></pre></div>
+<p>An optional step may be supplied:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>repeat index: u32 from 0 until 32 step 4
+    process_word(index)
+finish
+</code></pre></div>
+<p>The loop starts at the initial value and continues while the index is less than the <code>until</code> value. The default step is one.</p>
+<h2 id="105-infinite-loop-forever">10.5 Infinite loop: <code>forever</code></h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>forever
+    let result: i32 := poll_event()
+    when result &lt; 0
+        stop
+    finish
+finish
+</code></pre></div>
+<h2 id="106-loop-control">10.6 Loop control</h2>
+<ul>
+<li><code>stop</code> exits the nearest loop.</li>
+<li><code>skip</code> continues with the next iteration.</li>
+</ul>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>repeat index: u32 from 0 until 10
+    when index == 3
+        skip
+    finish
+    when index == 8
+        stop
+    finish
+finish
+</code></pre></div>
+<h1 id="11-layouts-packed-data-and-choices">11. Layouts, packed data, and choices</h1>
+<h2 id="111-layout">11.1 <code>layout</code></h2>
+<p>A <code>layout</code> defines a record layout. It is emitted as a structure in the internal representation and mapped to an LLVM aggregate where supported:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>layout EthernetHeader
+    destination: array&lt;u8, 6&gt;
+    source: array&lt;u8, 6&gt;
+    kind: u16
+finish
+</code></pre></div>
+<p>Use member access to read or assign fields:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let frame: EthernetHeader
+frame.kind := 0x0800u16
+</code></pre></div>
+<h2 id="112-packed-layouts">11.2 Packed layouts</h2>
+<p>Use <code>packed</code> to request packed record layout:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>layout EthernetHeader packed
+    destination: array&lt;u8, 6&gt;
+    source: array&lt;u8, 6&gt;
+    kind: u16
+finish
+</code></pre></div>
+<p>Packed layout is useful for describing protocol headers, on-disk records, or hardware-defined layouts. It does not automatically perform byte-order conversion, bounds checking, or alignment-safe loads. Network protocol fields must still be decoded using the correct endianness and packet length checks.</p>
+<h2 id="113-bit-fields">11.3 Bit-fields</h2>
+<p>A field may declare a width with <code>bits</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>layout TcpFlags
+    reserved: u8 bits 4
+    data_offset: u8 bits 4
+    fin: u8 bits 1
+    syn: u8 bits 1
+    rst: u8 bits 1
+    psh: u8 bits 1
+finish
+</code></pre></div>
+<p>The storage type must be an integer or enum type and the width must be positive. Widths exceeding known storage widths are rejected by semantic analysis. Final bit allocation, ordering, and padding are ABI/compiler dependent; do not treat a bit-field record as a portable wire format without verifying the target C ABI.</p>
+<h2 id="114-choice-enum">11.4 <code>choice</code> (enum)</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>choice EtherType as u16
+    IPv4 = 0x0800
+    ARP = 0x0806
+    IPv6 = 0x86dd
+finish
+</code></pre></div>
+<p>If no explicit value is supplied, the first value is zero and subsequent values increase by one. Enum values use <code>TypeName::Variant</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let kind: EtherType := EtherType::IPv4
+</code></pre></div>
+<p>The underlying type must be an integer type.</p>
+<h2 id="115-type-aliases">11.5 Type aliases</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>alias Byte = u8
+alias DeviceHandle = ref&lt;void&gt;
+</code></pre></div>
+<p>Aliases provide another name for an existing type. They do not create a new runtime representation.</p>
+<h1 id="12-pointers-and-memory-access">12. Pointers and memory access</h1>
+<p>PalizScript exposes pointer operations because networking and systems code frequently interacts with buffers and C APIs.</p>
+<h2 id="121-pointer-type-constructors">12.1 Pointer type constructors</h2>
+<p>The native frontend recognizes these type constructors:</p>
+<table>
+<thead>
+<tr>
+  <th>Type spelling</th>
+  <th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>ref&lt;T&gt;</code></td>
+  <td>Mutable pointer to <code>T</code></td>
+</tr>
+<tr>
+  <td><code>view&lt;T&gt;</code></td>
+  <td>Pointer to const/read-only <code>T</code></td>
+</tr>
+<tr>
+  <td><code>mut&lt;T&gt;</code></td>
+  <td>Mutable pointer spelling</td>
+</tr>
+<tr>
+  <td><code>readonly&lt;T&gt;</code></td>
+  <td>Read-only pointer spelling</td>
+</tr>
+<tr>
+  <td><code>array&lt;T, N&gt;</code></td>
+  <td>Fixed array of <code>N</code> elements</td>
+</tr>
+<tr>
+  <td><code>buffer&lt;T, N&gt;</code></td>
+  <td>Fixed array alias</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let writable: ref&lt;u8&gt;
+let readable: view&lt;u8&gt;
+let packet: array&lt;u8, 1500&gt;
+</code></pre></div>
+<p>The internal type grammar also represents C pointer qualifiers and pointer depth for FFI bindings.</p>
+<h2 id="122-taking-an-address">12.2 Taking an address</h2>
+<p>Use <code>address</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let counter: u32 := 10u32
+let location: ref&lt;u32&gt; := address counter
+</code></pre></div>
+<p>For an array element:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let bytes: array&lt;u8, 4&gt; := [ 1u8, 2u8, 3u8, 4u8 ]
+let first: ref&lt;u8&gt; := address bytes[0]
+</code></pre></div>
+<h2 id="123-loading-and-storing-through-a-pointer">12.3 Loading and storing through a pointer</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let counter: u32 := 10u32
+let location: ref&lt;u32&gt; := address counter
+let current: u32 := load location
+store location := 42u32
+</code></pre></div>
+<p>The pointer must be valid and suitably aligned for the pointee type. PalizScript does not make an invalid pointer safe merely because it has a type.</p>
+<h2 id="124-pointer-arithmetic-and-indexing">12.4 Pointer arithmetic and indexing</h2>
+<p>Pointers and arrays support indexing where the type checker and backend can represent the operation:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let second: u8 := bytes[1]
+</code></pre></div>
+<p>Pointer arithmetic is low-level and must stay within the allocated object or one-past boundary as required by the target language ABI and memory model.</p>
+<h2 id="125-ownership-and-lifetime">12.5 Ownership and lifetime</h2>
+<p>The current language does not provide a Rust-style borrow checker or automatic ownership system. The programmer is responsible for object lifetime, aliasing, allocation, deallocation, and thread safety. Use C library contracts and operating-system API documentation when passing pointers across FFI boundaries.</p>
+<h1 id="13-callbacks-and-function-values">13. Callbacks and function values</h1>
+<p>A callback type is declared with <code>signal</code>:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>signal FrameHandler = (frame: view&lt;u8&gt;, length: usize) yields i32
+</code></pre></div>
+<p>A function with a matching signature can be assigned to a callback variable:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>action count_frame(frame: view&lt;u8&gt;, length: usize) yields i32
+    when length == 0
+        give 0
+    finish
+    give length as i32
+finish
+
+start yields i32
+    let handler: FrameHandler := count_frame
+    give handler(none, 0)
+finish
+</code></pre></div>
+<p>Callbacks can also be passed as function parameters:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>action dispatch(handler: FrameHandler, data: view&lt;u8&gt;, length: usize) yields i32
+    give handler(data, length)
+finish
+</code></pre></div>
+<p>The callback's parameter and return types must match. Function-pointer values follow the target C calling convention supported by the current backend. Variadic callback types and some complicated nested function-pointer forms require a C adapter.</p>
+<h1 id="14-built-in-systems-algorithms">14. Built-in systems algorithms</h1>
+<p>PalizScript provides a small set of built-in algorithms for common network and bit-level work. These are compiler-recognized functions backed by the PalizScript runtime/LLVM implementation.</p>
+<h2 id="141-internet-checksum">14.1 Internet checksum</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let checksum: u16 := net.checksum16(address bytes[0], length)
+</code></pre></div>
+<p>Signature:</p>
+<div class="codeblock"><div class="code-label">text</div><pre><code>net.checksum16(data: view&lt;u8&gt;, length: usize) -&gt; u16
+</code></pre></div>
+<p>The implementation uses one's-complement addition over big-endian 16-bit words. For an odd number of bytes, the final byte is placed in the high-order half of the final word.</p>
+<h2 id="142-crc-32">14.2 CRC-32</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let checksum: u32 := net.crc32(address payload[0], payload_length)
+</code></pre></div>
+<p>Signature:</p>
+<div class="codeblock"><div class="code-label">text</div><pre><code>net.crc32(data: view&lt;u8&gt;, length: usize) -&gt; u32
+</code></pre></div>
+<p>The algorithm is CRC-32/IEEE using the reflected polynomial <code>0xEDB88320</code>. The ASCII string <code>123456789</code> produces <code>0xCBF43926</code>.</p>
+<h2 id="143-byte-swapping">14.3 Byte swapping</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let port_network: u16 := net.swap16(port_host)
+let word_network: u32 := net.swap32(word_host)
+</code></pre></div>
+<p>These functions reverse byte order; they do not automatically detect the host endianness.</p>
+<h2 id="144-ipv4-prefix-comparison">14.4 IPv4 prefix comparison</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let in_subnet: bool := net.prefix4(address, network, 24u8)
+</code></pre></div>
+<p>The first two parameters are 32-bit numeric address values using the same numeric convention. A prefix longer than 32 returns false; a prefix of zero matches every address.</p>
+<h2 id="145-mac-multicast-bit">14.5 MAC multicast bit</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let is_group: bool := net.mac_multicast(address mac[0])
+</code></pre></div>
+<p>This checks the low-order bit of the first MAC octet. It identifies group/multicast addresses; the all-ones broadcast address also has this bit set.</p>
+<h2 id="146-bit-rotations">14.6 Bit rotations</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let left: u32 := bits.rotate_left32(value, 8u32)
+let right: u32 := bits.rotate_right32(value, 8u32)
+</code></pre></div>
+<p>The rotation count is reduced modulo 32.</p>
+<h2 id="147-memory-alignment">14.7 Memory alignment</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let aligned: usize := memory.align_up(requested_size, 64)
+</code></pre></div>
+<p>The alignment must be non-zero and a power of two. Invalid alignment or an overflow returns zero. Check the result before using it.</p>
+<h1 id="15-c-interoperability">15. C interoperability</h1>
+<p>PalizScript can call C libraries through explicit foreign declarations or generated package bindings. The C implementation remains compiled as C; PalizScript does not rewrite arbitrary C implementation code.</p>
+<h2 id="151-including-a-c-header">15.1 Including a C header</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>header &lt;stdio.h&gt;
+</code></pre></div>
+<p>A header directive adds the header to the compilation unit's C interop context. It does not automatically make every C declaration visible to the PalizScript type checker. Use explicit <code>foreign</code> declarations or PSBridge-generated bindings.</p>
+<h2 id="152-declaring-a-c-function">15.2 Declaring a C function</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>header &lt;stdio.h&gt;
+foreign action puts(text: view&lt;char&gt;) yields i32
+</code></pre></div>
+<p>The <code>foreign action</code> syntax declares an external C function. A native function can then call it:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>start yields i32
+    puts(&quot;Hello from PalizScript&quot;)
+    give 0
+finish
+</code></pre></div>
+<h2 id="153-declaring-an-opaque-c-type">15.3 Declaring an opaque C type</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>header &lt;stdio.h&gt;
+foreign type FILE
+foreign action fopen(path: view&lt;char&gt;, mode: view&lt;char&gt;) yields ref&lt;FILE&gt;
+foreign action fclose(stream: ref&lt;FILE&gt;) yields i32
+</code></pre></div>
+<p>The opaque type can be passed through pointers without defining its internal layout.</p>
+<h2 id="154-external-structures-and-enums">15.4 External structures and enums</h2>
+<p>For a C type whose full fields are described by a header, prefer PSBridge. Manual foreign type declarations are useful for opaque pointers:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>foreign layout pcap
+foreign choice SomeCEnum
+</code></pre></div>
+<p>An opaque declaration tells PalizScript that a type exists; it does not expose fields or prove an aggregate ABI layout.</p>
+<h2 id="155-external-globals">15.5 External globals</h2>
+<p>The native frontend accepts:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>foreign object errno: c_int
+</code></pre></div>
+<p>This declares an external global symbol. Its storage and definition remain in the C library or linked object.</p>
+<h2 id="156-linker-declarations">15.6 Linker declarations</h2>
+<p>For a system library:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>link &quot;m&quot;
+search &quot;/opt/example/lib&quot;
+</code></pre></div>
+<p>You can also use the build command's <code>-l</code>, <code>-L</code>, and <code>-I</code> options. For packages, prefer <code>use</code> and a package manifest so the dependency is reproducible.</p>
+<h1 id="16-local-cc-packages">16. Local C/C++ packages</h1>
+<p>A PalizScript project stores local native dependencies inside a project-level <code>lib/</code> directory.</p>
+<h2 id="161-package-layout">16.1 Package layout</h2>
+<div class="codeblock"><div class="code-label">text</div><pre><code>MyNetworkProject/
+├── main.pali
+├── lib/
+│   └── netkit/
+│       ├── include/
+│       │   └── netkit.h
+│       ├── src/
+│       │   ├── socket.c
+│       │   └── packet.c
+│       ├── netkit.psbind
+│       └── paliz.package.json
+└── build/
+</code></pre></div>
+<p>A package can provide C source files, C++ source files, a prebuilt static/shared library, or a mixture described by its manifest. The exact target artifact must match the selected architecture, ABI, libc, and toolchain.</p>
+<h2 id="162-importing-a-package">16.2 Importing a package</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>realm NetworkApplication
+target native
+use &quot;netkit&quot;
+
+start yields i32
+    give netkit_init()
+finish
+</code></pre></div>
+<p>The package resolver searches under the project's <code>lib/</code> directory. Absolute paths and <code>..</code> path traversal are rejected.</p>
+<h2 id="163-package-manifest">16.3 Package manifest</h2>
+<p>The manifest is named <code>paliz.package.json</code> and uses format <code>paliz-c-package-v1</code>. A simplified example:</p>
+<div class="codeblock"><div class="code-label">json</div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;format&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;paliz-c-package-v1&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;netkit&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;headers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;include/netkit.h&quot;</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;binding&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;netkit.psbind&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;include_dirs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;include&quot;</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;source_globs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;src/*.c&quot;</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;cpp_source_globs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">&quot;library_dirs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">&quot;library_files&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">&quot;link_libraries&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">&quot;link_options&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">&quot;compile_options&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">&quot;defines&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">&quot;pkg_config&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">&quot;dependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">&quot;requires_cxx&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The manifest can also define target-specific profiles. See <code>docs/PACKAGE_MANIFEST_FA.md</code> in the source repository for the complete manifest shape supported by the package resolver.</p>
+<h2 id="164-source-packages-and-binary-packages">16.4 Source packages and binary packages</h2>
+<ul>
+<li>When <code>source_globs</code> or <code>source_files</code> are present, the selected C files are compiled as separate native translation units.</li>
+<li>C++ files use the C++ compiler driver (<code>--cxx</code> or <code>CXX</code>).</li>
+<li>Prebuilt archives/shared libraries can be declared with <code>library_files</code>.</li>
+<li>Target-specific library directory entries may use <code>{target}</code>.</li>
+<li>Dependencies are resolved recursively and circular local package dependencies are rejected.</li>
+</ul>
+<h2 id="165-build-a-local-package">16.5 Build a local package</h2>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>psbridge<span class="w"> </span>lib/netkit/include/netkit.h<span class="w"> </span>--name<span class="w"> </span>netkit<span class="w"> </span>--target<span class="w"> </span>x86_64-unknown-linux-gnu
+paliz<span class="w"> </span>check<span class="w"> </span>main.pali
+paliz<span class="w"> </span>build<span class="w"> </span>main.pali<span class="w"> </span>--cc<span class="w"> </span>clang<span class="w"> </span>-o<span class="w"> </span>build/netprobe
+</code></pre></div>
+<p>For cross compilation, the PSBridge target and the PalizScript build target/sysroot must describe the same ABI.</p>
+<h1 id="17-psbridge-translating-c-headers">17. PSBridge: translating C headers</h1>
+<p>PSBridge is the C API/ABI translation tool. It uses Clang's AST rather than regular-expression matching to inspect a C header under a selected target configuration.</p>
+<h2 id="171-why-a-target-is-required">17.1 Why a target is required</h2>
+<p>C declarations can change with macros, typedefs, system headers, and ABI rules. The same header may describe different types for Windows, Linux, x86-64, and ARM64. Pass the same target, sysroot, include directories, and macro definitions that will be used to compile the native library.</p>
+<h2 id="172-basic-command">17.2 Basic command</h2>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>psbridge<span class="w"> </span>lib/netkit/include/netkit.h<span class="w"> </span>--name<span class="w"> </span>netkit<span class="w"> </span>--target<span class="w"> </span>x86_64-unknown-linux-gnu
+</code></pre></div>
+<p>The tool writes package binding/report files near the package directory, including:</p>
+<ul>
+<li><code>netkit.psbind</code> — declarations consumed by PalizScript.</li>
+<li><code>netkit.psbridge.json</code> — machine-readable target and translation metadata.</li>
+<li><code>PALIZ_BINDING_REPORT.md</code> — human-readable translation report.</li>
+</ul>
+<h2 id="173-cross-target-header-analysis">17.3 Cross-target header analysis</h2>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>psbridge<span class="w"> </span>lib/netkit/include/netkit.h<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>netkit<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--target<span class="w"> </span>aarch64-linux-gnu<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--sysroot<span class="w"> </span>/opt/sysroots/aarch64<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-I<span class="w"> </span>lib/netkit/include<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-DNETKIT_ENABLE_IPV6<span class="o">=</span><span class="m">1</span>
+</code></pre></div>
+<p>Options:</p>
+<table>
+<thead>
+<tr>
+  <th>Option</th>
+  <th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>--clang</code></td>
+  <td>Clang executable path/name</td>
+</tr>
+<tr>
+  <td><code>--target</code></td>
+  <td>Clang target triple for header analysis</td>
+</tr>
+<tr>
+  <td><code>--sysroot</code></td>
+  <td>Target sysroot</td>
+</tr>
+<tr>
+  <td><code>-I</code></td>
+  <td>Additional include directory; repeatable</td>
+</tr>
+<tr>
+  <td><code>-D</code></td>
+  <td>Preprocessor macro definition; repeatable</td>
+</tr>
+<tr>
+  <td><code>--clang-arg</code></td>
+  <td>Additional raw Clang argument; repeatable</td>
+</tr>
+<tr>
+  <td><code>--strict</code></td>
+  <td>Fail if a declaration must be skipped</td>
+</tr>
+</tbody>
+</table>
+<h2 id="174-what-psbridge-can-translate">17.4 What PSBridge can translate</h2>
+<p>Within its implemented subset, PSBridge can translate function prototypes, scalar and typedef types, common pointer/const/volatile declarations, callback typedefs, named structures/unions/enums, supported fixed arrays, bit-fields, and globals.</p>
+<h2 id="175-what-still-needs-a-wrapper">17.5 What still needs a wrapper</h2>
+<p>C++ templates/classes/overloads/exceptions, complex anonymous aggregates, flexible array members, multi-dimensional pointer/array declarators, some nested or variadic callbacks, non-default calling conventions, compiler vector types, and other target-specific extensions may require a small C or C++ wrapper. PSBridge reports skipped declarations. Use <code>--strict</code> in CI when an incomplete binding must not be accepted.</p>
+<h2 id="176-exact-meaning-of-translation">17.6 Exact meaning of translation</h2>
+<p>PSBridge translates the <strong>interface description</strong>, not the library implementation. The <code>.c</code>, <code>.cpp</code>, <code>.a</code>, <code>.so</code>, <code>.dylib</code>, <code>.dll</code>, or <code>.lib</code> implementation remains in its original form and is compiled or linked for the selected target.</p>
+<h1 id="18-c-libraries-through-a-c-abi-adapter">18. C++ libraries through a C ABI adapter</h1>
+<p>C++ libraries can be consumed when a C-compatible adapter exposes the required operations. The C++ implementation stays in <code>.cpp</code> files; the adapter presents stable C symbols and C-compatible types.</p>
+<p>Example C++ implementation:</p>
+<div class="codeblock"><div class="code-label">cpp</div><pre><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;engine.hpp&quot;</span>
+
+<span class="k">extern</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">paliz_engine_start</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Engine</span><span class="w"> </span><span class="n">engine</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="n">start</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The public adapter header should use C-compatible declarations and <code>extern &quot;C&quot;</code> guards. PSBridge can translate that header, while the package manifest sets <code>requires_cxx</code> and includes the <code>.cpp</code> source. The build driver then uses the C++ compiler to compile/link the C++ translation units.</p>
+<p>Do not expose C++ classes, templates, STL containers, exceptions, or overloaded names directly across a C ABI boundary. Wrap the required operations in simple functions and opaque handles.</p>
+<h1 id="19-declarative-network-monitoring">19. Declarative network monitoring</h1>
+<p>The native syntax includes a declarative, passive packet monitor.</p>
+<h2 id="191-minimal-monitor">19.1 Minimal monitor</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>realm PacketWatch
+target native
+
+monitor packets on &quot;default&quot;
+    where packet.source == ipv4(&quot;185.147.179.11&quot;)
+    report &quot;پکت دریافت شد !&quot;
+finish
+</code></pre></div>
+<p>A monitor block creates the program entry point. Do not define <code>start</code> in the same source file. Only one monitor block is accepted in this release.</p>
+<h2 id="192-interface-selection">19.2 Interface selection</h2>
+<p><code>monitor packets on &quot;default&quot;</code> asks the adapter to choose the first non-loopback interface reported by libpcap/Npcap, falling back to the first available interface if necessary. A platform-specific capture interface name may be supplied instead:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>monitor packets on &quot;eth0&quot;
+</code></pre></div>
+<p>The actual interface identifiers differ by operating system and capture driver. Promiscuous mode is disabled in the current adapter.</p>
+<h2 id="193-packet-predicates">19.3 Packet predicates</h2>
+<p>One <code>where</code> line is required. Predicate atoms are combined with <code>and</code>.</p>
+<h3 id="ipv4-source">IPv4 source</h3>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>where packet.source == ipv4(&quot;185.147.179.11&quot;)
+</code></pre></div>
+<p>Generated BPF:</p>
+<div class="codeblock"><div class="code-label">text</div><pre><code>ip and src host 185.147.179.11
+</code></pre></div>
+<h3 id="ipv4-destination">IPv4 destination</h3>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>where packet.destination == ipv4(&quot;192.0.2.10&quot;)
+</code></pre></div>
+<p>Generated BPF:</p>
+<div class="codeblock"><div class="code-label">text</div><pre><code>ip and dst host 192.0.2.10
+</code></pre></div>
+<h3 id="protocol">Protocol</h3>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>where packet.protocol == tcp
+where packet.protocol == udp
+where packet.protocol == icmp
+</code></pre></div>
+<h3 id="ports">Ports</h3>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>where packet.port == 53
+where packet.source_port == 53000
+where packet.destination_port == 443
+</code></pre></div>
+<p>Port literals must be in the range 1–65535. Port predicates use the libpcap port primitive and are intended for TCP/UDP traffic.</p>
+<h3 id="combined-predicates">Combined predicates</h3>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>where packet.source == ipv4(&quot;185.147.179.11&quot;) and packet.protocol == udp and packet.destination_port == 53
+</code></pre></div>
+<p>Generated BPF:</p>
+<div class="codeblock"><div class="code-label">text</div><pre><code>ip and src host 185.147.179.11 and udp and dst port 53
+</code></pre></div>
+<h2 id="194-report-action">19.4 Report action</h2>
+<p>Exactly one quoted string is accepted:</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>report &quot;پکت دریافت شد !&quot;
+</code></pre></div>
+<p>The adapter returns matching IPv4 packets to the generated monitor loop, which writes the report string to standard output.</p>
+<h2 id="195-monitor-limitations-in-v014">19.5 Monitor limitations in v0.14</h2>
+<ul>
+<li>IPv4 only in the current packet adapter.</li>
+<li>One monitor block per compilation unit.</li>
+<li>One <code>where</code> clause and one <code>report</code> clause.</li>
+<li>Predicates are joined with <code>and</code> only.</li>
+<li>No parentheses, <code>or</code>, negation, ranges, stateful rules, or dynamic rule updates.</li>
+<li>Supported fields: <code>source</code>, <code>destination</code>, <code>protocol</code>, <code>source_port</code>, <code>destination_port</code>, and <code>port</code>.</li>
+<li>Supported protocol names: <code>tcp</code>, <code>udp</code>, and <code>icmp</code>.</li>
+<li>Port predicates cannot be combined with ICMP.</li>
+<li>No <code>allow</code>, <code>block</code>, <code>drop</code>, <code>reject</code>, packet rewrite, or injection action exists in this release.</li>
+</ul>
+<p>Unsupported predicates are rejected by the compiler's native syntax lowering. They are not inserted as unchecked BPF text.</p>
+<h1 id="20-firewall-example-palizscript-and-equivalent-c">20. Firewall example: PalizScript and equivalent C</h1>
+<p>This section compares the original packet-watch requirement in two implementations.</p>
+<p><strong>Requirement:</strong> inspect packets visible on a selected network interface. When an IPv4 packet has source address <code>185.147.179.11</code>, print:</p>
+<div class="codeblock"><div class="code-label">text</div><pre><code>پکت دریافت شد !
+</code></pre></div>
+<p>This is a <strong>passive monitor</strong>, not a blocking firewall. It observes traffic and reports a match; it does not prevent the packet from reaching its destination.</p>
+<h2 id="201-palizscript-version">20.1 PalizScript version</h2>
+<p>File: <code>examples/network/firewall_comparison/firewall.pali</code></p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>realm PalizPacketWatch
+target native
+
+monitor packets on &quot;default&quot;
+    where packet.source == ipv4(&quot;185.147.179.11&quot;)
+    report &quot;پکت دریافت شد !&quot;
+finish
+</code></pre></div>
+<p>The author expresses the packet rule and the report action. The compiler validates the IPv4 literal and lowers the predicate to:</p>
+<div class="codeblock"><div class="code-label">text</div><pre><code>ip and src host 185.147.179.11
+</code></pre></div>
+<p>The monitor frontend creates the entry point, opens the selected interface through the package adapter, installs the BPF filter, reads matching packets, and prints the configured report string.</p>
+<h2 id="202-c-version-using-the-same-capture-adapter">20.2 C version using the same capture adapter</h2>
+<p>File: <code>examples/network/firewall_comparison/firewall_c.c</code></p>
+<div class="codeblock"><div class="code-label">c</div><pre><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;signal.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdint.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;pcapwatch.h&quot;</span>
+
+<span class="cp">#define CAPTURE_DEVICE &quot;default&quot;</span>
+<span class="cp">#define BPF_FILTER &quot;ip and src host 185.147.179.11&quot;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="kt">sig_atomic_t</span><span class="w"> </span><span class="n">running</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">stop_capture</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">signal_number</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">signal_number</span><span class="p">;</span>
+<span class="w">    </span><span class="n">running</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">error_buffer</span><span class="p">[</span><span class="mi">256</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="w">    </span><span class="n">psfw_packet</span><span class="w"> </span><span class="n">packet</span><span class="p">;</span>
+
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">signal</span><span class="p">(</span><span class="n">SIGINT</span><span class="p">,</span><span class="w"> </span><span class="n">stop_capture</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">psfw_open_filtered</span><span class="p">(</span><span class="n">CAPTURE_DEVICE</span><span class="p">,</span><span class="w"> </span><span class="n">BPF_FILTER</span><span class="p">,</span>
+<span class="w">                           </span><span class="n">error_buffer</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">error_buffer</span><span class="p">))</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Unable to open packet capture: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">error_buffer</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">puts</span><span class="p">(</span><span class="s">&quot;C Packet Watch is running. Press Ctrl+C to stop.&quot;</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">running</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">psfw_next</span><span class="p">(</span><span class="o">&amp;</span><span class="n">packet</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">psfw_last_error</span><span class="p">(</span><span class="n">error_buffer</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">error_buffer</span><span class="p">));</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">running</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Packet capture stopped: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">error_buffer</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="cm">/* The installed BPF filter already matches the requested source. */</span>
+<span class="w">            </span><span class="n">puts</span><span class="p">(</span><span class="s">&quot;پکت دریافت شد !&quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="n">fflush</span><span class="p">(</span><span class="n">stdout</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">psfw_close</span><span class="p">();</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>This C control program uses the <strong>same <code>pcapwatch</code> adapter</strong> as the PalizScript example. This is intentional: it holds interface selection, libpcap/Npcap calls, BPF installation, link-layer decoding, and capture behavior constant. The comparison therefore focuses on the application-level source code.</p>
+<p>The shared adapter lives here:</p>
+<div class="codeblock"><div class="code-label">text</div><pre><code>examples/network/firewall_comparison/lib/pcapwatch/
+├── include/pcapwatch.h
+├── src/pcapwatch.c
+├── pcapwatch.psbind
+└── paliz.package.json
+</code></pre></div>
+<p>The adapter itself is C. PalizScript does not make the operating system or libpcap disappear; it provides a higher-level language construct that configures the adapter and emits the native application logic.</p>
+<h2 id="203-independent-c-version-using-libpcap-directly">20.3 Independent C version using libpcap directly</h2>
+<p>The repository also includes <code>firewall_direct_libpcap.c</code>. Unlike the small C control program above, this version performs interface discovery, capture creation, BPF compilation/installation, and the capture loop directly through libpcap/Npcap. It selects the first non-loopback device, falling back to the first device, which matches the <code>default</code> behavior of the PalizScript adapter.</p>
+<div class="codeblock"><div class="code-label">c</div><pre><code><span class="cm">/*</span>
+<span class="cm"> * Standalone C/libpcap equivalent of firewall.pali.</span>
+<span class="cm"> * It installs the same BPF filter: ip and src host 185.147.179.11</span>
+<span class="cm"> * This program is passive; it does not block or modify packets.</span>
+<span class="cm"> */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;signal.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+
+<span class="cp">#ifdef _WIN32</span>
+<span class="cp">#  ifndef WIN32_LEAN_AND_MEAN</span>
+<span class="cp">#    define WIN32_LEAN_AND_MEAN</span>
+<span class="cp">#  endif</span>
+<span class="cp">#</span><span class="w">  </span><span class="cp">include</span><span class="w"> </span><span class="cpf">&lt;winsock2.h&gt;</span>
+<span class="cp">#</span><span class="w">  </span><span class="cp">include</span><span class="w"> </span><span class="cpf">&lt;windows.h&gt;</span>
+<span class="cp">#</span><span class="w">  </span><span class="cp">include</span><span class="w"> </span><span class="cpf">&lt;pcap.h&gt;</span>
+<span class="cp">#else</span>
+<span class="cp">#</span><span class="w">  </span><span class="cp">include</span><span class="w"> </span><span class="cpf">&lt;pcap/pcap.h&gt;</span>
+<span class="cp">#endif</span>
+
+<span class="cp">#define SNAP_LENGTH 65536</span>
+<span class="cp">#define READ_TIMEOUT_MS 500</span>
+<span class="cp">#define FILTER_EXPRESSION &quot;ip and src host 185.147.179.11&quot;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="kt">sig_atomic_t</span><span class="w"> </span><span class="n">running</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">on_sigint</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">signal_number</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">signal_number</span><span class="p">;</span>
+<span class="w">    </span><span class="n">running</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="n">pcap_if_t</span><span class="w"> </span><span class="o">*</span><span class="nf">select_default_device</span><span class="p">(</span><span class="n">pcap_if_t</span><span class="w"> </span><span class="o">*</span><span class="n">devices</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">pcap_if_t</span><span class="w"> </span><span class="o">*</span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">devices</span><span class="p">;</span>
+<span class="w">    </span><span class="n">pcap_if_t</span><span class="w"> </span><span class="o">*</span><span class="n">device</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">device</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">devices</span><span class="p">;</span><span class="w"> </span><span class="n">device</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span><span class="w"> </span><span class="n">device</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">device</span><span class="o">-&gt;</span><span class="n">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="cp">#ifdef PCAP_IF_LOOPBACK</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">device</span><span class="o">-&gt;</span><span class="n">flags</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">PCAP_IF_LOOPBACK</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0U</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">device</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="cp">#else</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">device</span><span class="p">;</span>
+<span class="cp">#endif</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">first</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">error_buffer</span><span class="p">[</span><span class="n">PCAP_ERRBUF_SIZE</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="w">    </span><span class="n">pcap_if_t</span><span class="w"> </span><span class="o">*</span><span class="n">devices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+<span class="w">    </span><span class="n">pcap_if_t</span><span class="w"> </span><span class="o">*</span><span class="n">selected</span><span class="p">;</span>
+<span class="w">    </span><span class="n">pcap_t</span><span class="w"> </span><span class="o">*</span><span class="n">capture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">bpf_program</span><span class="w"> </span><span class="n">filter</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">pcap_pkthdr</span><span class="w"> </span><span class="o">*</span><span class="n">header</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">packet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EXIT_FAILURE</span><span class="p">;</span>
+
+<span class="cp">#ifdef _WIN32</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">SetConsoleOutputCP</span><span class="p">(</span><span class="n">CP_UTF8</span><span class="p">);</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">SetConsoleCP</span><span class="p">(</span><span class="n">CP_UTF8</span><span class="p">);</span>
+<span class="cp">#endif</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">signal</span><span class="p">(</span><span class="n">SIGINT</span><span class="p">,</span><span class="w"> </span><span class="n">on_sigint</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">pcap_findalldevs</span><span class="p">(</span><span class="o">&amp;</span><span class="n">devices</span><span class="p">,</span><span class="w"> </span><span class="n">error_buffer</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">-1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Could not enumerate capture devices: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">error_buffer</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">EXIT_FAILURE</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">select_default_device</span><span class="p">(</span><span class="n">devices</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">selected</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">selected</span><span class="o">-&gt;</span><span class="n">name</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;No capture interface was found.</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">cleanup_devices</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">capture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pcap_open_live</span><span class="p">(</span><span class="n">selected</span><span class="o">-&gt;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">SNAP_LENGTH</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">                             </span><span class="n">READ_TIMEOUT_MS</span><span class="p">,</span><span class="w"> </span><span class="n">error_buffer</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">capture</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Could not open %s: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">selected</span><span class="o">-&gt;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">error_buffer</span><span class="p">);</span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">cleanup_devices</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="o">&amp;</span><span class="n">filter</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">filter</span><span class="p">));</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">pcap_compile</span><span class="p">(</span><span class="n">capture</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">filter</span><span class="p">,</span><span class="w"> </span><span class="n">FILTER_EXPRESSION</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">                     </span><span class="n">PCAP_NETMASK_UNKNOWN</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">-1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Could not compile BPF filter: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">pcap_geterr</span><span class="p">(</span><span class="n">capture</span><span class="p">));</span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">cleanup_capture</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">pcap_setfilter</span><span class="p">(</span><span class="n">capture</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">filter</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">-1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Could not install BPF filter: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">pcap_geterr</span><span class="p">(</span><span class="n">capture</span><span class="p">));</span>
+<span class="w">        </span><span class="n">pcap_freecode</span><span class="p">(</span><span class="o">&amp;</span><span class="n">filter</span><span class="p">);</span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">cleanup_capture</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">pcap_freecode</span><span class="p">(</span><span class="o">&amp;</span><span class="n">filter</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;C/libpcap Packet Watch on %s. Press Ctrl+C to stop.</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">selected</span><span class="o">-&gt;</span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="n">fflush</span><span class="p">(</span><span class="n">stdout</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">running</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pcap_next_ex</span><span class="p">(</span><span class="n">capture</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">header</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">packet</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="cm">/* The installed BPF filter already matched the requested IPv4 source. */</span>
+<span class="w">            </span><span class="n">puts</span><span class="p">(</span><span class="s">&quot;پکت دریافت شد !&quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="n">fflush</span><span class="p">(</span><span class="n">stdout</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">continue</span><span class="p">;</span><span class="w"> </span><span class="cm">/* Read timeout; check the signal flag again. */</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">-2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span><span class="w"> </span><span class="cm">/* Capture was ended by the backend. */</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Packet capture failed: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">pcap_geterr</span><span class="p">(</span><span class="n">capture</span><span class="p">));</span>
+<span class="w">            </span><span class="k">goto</span><span class="w"> </span><span class="n">cleanup_capture</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EXIT_SUCCESS</span><span class="p">;</span>
+
+<span class="nl">cleanup_capture</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">capture</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">pcap_close</span><span class="p">(</span><span class="n">capture</span><span class="p">);</span>
+<span class="w">        </span><span class="n">capture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="nl">cleanup_devices</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">devices</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">pcap_freealldevs</span><span class="p">(</span><span class="n">devices</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">status</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>This standalone C program installs the same filter expression as the PalizScript source. A successful <code>pcap_next_ex</code> result therefore represents a packet accepted by the BPF filter. The C program does not need to parse the IPv4 source address again because the kernel/capture backend filter has already performed that match.</p>
+<h2 id="204-build-both-programs-on-linux">20.4 Build both programs on Linux</h2>
+<p>Install the capture development package:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>build-essential<span class="w"> </span>pkg-config<span class="w"> </span>libpcap-dev
+</code></pre></div>
+<p>Build PalizScript:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>check<span class="w"> </span>firewall.pali
+paliz<span class="w"> </span>build<span class="w"> </span>firewall.pali<span class="w"> </span>--cc<span class="w"> </span>gcc<span class="w"> </span>--pkg-config<span class="w"> </span>libpcap<span class="w"> </span>-o<span class="w"> </span>build/firewall-paliz
+</code></pre></div>
+<p>Build the standalone C/libpcap implementation:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-O2<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>firewall_direct_libpcap.c<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="k">$(</span>pkg-config<span class="w"> </span>--cflags<span class="w"> </span>--libs<span class="w"> </span>libpcap<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-o<span class="w"> </span>build/firewall-c
+</code></pre></div>
+<p>For a controlled source-language comparison using the very same adapter as PalizScript, build <code>firewall_c.c</code> instead:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-O2<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-Ilib/pcapwatch/include<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>firewall_c.c<span class="w"> </span>lib/pcapwatch/src/pcapwatch.c<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="k">$(</span>pkg-config<span class="w"> </span>--cflags<span class="w"> </span>--libs<span class="w"> </span>libpcap<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-o<span class="w"> </span>build/firewall-c-shared-adapter
+</code></pre></div>
+<p>Run either program with the permissions required by the system's packet-capture configuration:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>sudo<span class="w"> </span>./build/firewall-paliz
+sudo<span class="w"> </span>./build/firewall-c
+</code></pre></div>
+<h2 id="205-build-on-macos">20.5 Build on macOS</h2>
+<p>Install libpcap and pkg-config:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>brew<span class="w"> </span>install<span class="w"> </span>libpcap<span class="w"> </span>pkg-config
+</code></pre></div>
+<p>Build PalizScript:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>check<span class="w"> </span>firewall.pali
+paliz<span class="w"> </span>build<span class="w"> </span>firewall.pali<span class="w"> </span>--cc<span class="w"> </span>clang<span class="w"> </span>--pkg-config<span class="w"> </span>libpcap<span class="w"> </span>-o<span class="w"> </span>build/firewall-paliz
+</code></pre></div>
+<p>Build C:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>clang<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-O2<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>firewall_direct_libpcap.c<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="k">$(</span>pkg-config<span class="w"> </span>--cflags<span class="w"> </span>--libs<span class="w"> </span>libpcap<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-o<span class="w"> </span>build/firewall-c
+</code></pre></div>
+<p>For the shared-adapter comparison, compile <code>firewall_c.c</code> together with <code>lib/pcapwatch/src/pcapwatch.c</code> as shown in the Linux section. The capture interface name and permissions depend on the macOS/libpcap environment.</p>
+<h2 id="206-build-on-windows">20.6 Build on Windows</h2>
+<p>Install Npcap and the Npcap SDK. The adapter loads <code>wpcap.dll</code> dynamically and requires the Npcap runtime when the program starts.</p>
+<p>Build the PalizScript version with a toolchain that can compile the adapter and the Npcap SDK headers:</p>
+<div class="codeblock"><div class="code-label">powershell</div><pre><code><span class="n">paliz</span> <span class="n">check</span> <span class="n">firewall</span><span class="p">.</span><span class="n">pali</span>
+<span class="n">paliz</span> <span class="n">build</span> <span class="n">firewall</span><span class="p">.</span><span class="n">pali</span> <span class="p">-</span><span class="n">-cc</span> <span class="n">gcc</span> <span class="p">-</span><span class="n">-cflag</span> <span class="s2">&quot;-IC:/Npcap-SDK/Include&quot;</span> <span class="n">-o</span> <span class="n">build</span><span class="p">/</span><span class="n">firewall-paliz</span><span class="p">.</span><span class="n">exe</span>
+</code></pre></div>
+<p>The standalone direct C version can be built with MSVC and the Npcap SDK import libraries:</p>
+<div class="codeblock"><div class="code-label">powershell</div><pre><code><span class="n">cl</span> <span class="p">/</span><span class="n">nologo</span> <span class="p">/</span><span class="n">std</span><span class="p">:</span><span class="n">c11</span> <span class="p">/</span><span class="n">O2</span> <span class="p">/</span><span class="n">W4</span> <span class="p">/</span><span class="n">I</span> <span class="s2">&quot;C:\Npcap-SDK\Include&quot;</span> <span class="n">firewall_direct_libpcap</span><span class="p">.</span><span class="n">c</span> <span class="p">`</span>
+  <span class="p">/</span><span class="n">link</span> <span class="p">/</span><span class="n">LIBPATH</span><span class="p">:</span><span class="s2">&quot;C:\Npcap-SDK\Lib\x64&quot;</span> <span class="n">wpcap</span><span class="p">.</span><span class="n">lib</span> <span class="n">Packet</span><span class="p">.</span><span class="n">lib</span> <span class="n">Ws2_32</span><span class="p">.</span><span class="n">lib</span>
+</code></pre></div>
+<p>For the shared-adapter C control program, compile <code>firewall_c.c</code> together with <code>lib/pcapwatch/src/pcapwatch.c</code> using the Npcap SDK include path. That adapter loads <code>wpcap.dll</code> dynamically and does not require the Npcap import library at link time.</p>
+<p>Run elevated if the Npcap configuration requires it. <code>default</code> selects the first non-loopback capture device reported by Npcap; a specific device name can be provided in both source files.</p>
+<h2 id="207-why-the-palizscript-version-is-shorter">20.7 Why the PalizScript version is shorter</h2>
+<table>
+<thead>
+<tr>
+  <th>Responsibility</th>
+  <th>C control</th>
+  <th>PalizScript monitor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Select capture interface</td>
+  <td>C call through adapter</td>
+  <td><code>on &quot;default&quot;</code> declaration</td>
+</tr>
+<tr>
+  <td>Express source filter</td>
+  <td>BPF string literal</td>
+  <td><code>packet.source == ipv4(...)</code></td>
+</tr>
+<tr>
+  <td>Validate IPv4 literal</td>
+  <td>Relies on BPF parser at runtime</td>
+  <td>Compiler validates the literal before build</td>
+</tr>
+<tr>
+  <td>Install BPF</td>
+  <td>Call <code>psfw_open_filtered</code></td>
+  <td>Generated by monitor lowering</td>
+</tr>
+<tr>
+  <td>Capture loop</td>
+  <td>Explicit <code>while</code> and status handling</td>
+  <td>Generated monitor entry loop</td>
+</tr>
+<tr>
+  <td>Report text</td>
+  <td>Explicit <code>puts</code></td>
+  <td><code>report</code> clause</td>
+</tr>
+<tr>
+  <td>Capture implementation</td>
+  <td>Shared C adapter</td>
+  <td>Shared C adapter</td>
+</tr>
+</tbody>
+</table>
+<p>The reduction in application code is real, but it does not mean the underlying capture implementation has been rewritten in PalizScript. The same C adapter is used by both programs in this controlled comparison.</p>
+<h2 id="208-test-method-and-result">20.8 Test method and result</h2>
+<p>The repository includes a deterministic fake libpcap implementation. It supplies one synthetic Ethernet/IPv4 frame with source <code>185.147.179.11</code> and rejects any BPF filter other than:</p>
+<div class="codeblock"><div class="code-label">text</div><pre><code>ip and src host 185.147.179.11
+</code></pre></div>
+<p>Run:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>bash<span class="w"> </span>tests/run_comparison_mock.sh
+</code></pre></div>
+<p>The test builds and runs both programs against the same fake adapter and verifies that both install the same BPF expression and print the same message for the synthetic frame. This validates frontend lowering, adapter linkage, and the match/report path. It is <strong>not</strong> a substitute for live packet capture on Linux, Windows, or macOS hardware.</p>
+<h2 id="209-safety-and-visibility-limits">20.9 Safety and visibility limits</h2>
+<p>The monitor sees only packets made available by the selected interface and capture backend. Promiscuous mode is disabled. A normal host capture does not automatically expose every packet on a switched network. This program does not block or alter traffic.</p>
+<h1 id="21-build-link-and-cross-compile">21. Build, link, and cross-compile</h1>
+<h2 id="211-check-source">21.1 Check source</h2>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>check<span class="w"> </span>main.pali
+</code></pre></div>
+<p>This parses the native source, resolves local imports, and runs semantic checks without emitting an executable.</p>
+<h2 id="212-emit-llvm-ir">21.2 Emit LLVM IR</h2>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>emit-llvm<span class="w"> </span>main.pali<span class="w"> </span>-o<span class="w"> </span>build/main.ll
+</code></pre></div>
+<p>The IR output is produced after the selected LLVM optimization level. Use <code>-O 0</code> if you need to inspect a less-optimized representation.</p>
+<h2 id="213-build-an-executable">21.3 Build an executable</h2>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>build<span class="w"> </span>main.pali<span class="w"> </span>--cc<span class="w"> </span>clang<span class="w"> </span>-O<span class="w"> </span><span class="m">2</span><span class="w"> </span>-o<span class="w"> </span>build/main
+</code></pre></div>
+<p>Optimization levels:</p>
+<ul>
+<li><code>-O 0</code>: no LLVM module optimization pass pipeline.</li>
+<li><code>-O 1</code>: LLVM speed level 1.</li>
+<li><code>-O 2</code>: LLVM speed level 2 (default).</li>
+<li><code>-O 3</code>: LLVM speed level 3.</li>
+</ul>
+<h2 id="214-emit-an-object-only">21.4 Emit an object only</h2>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>build<span class="w"> </span>main.pali<span class="w"> </span>--compile-only<span class="w"> </span>-o<span class="w"> </span>build/main.o
+</code></pre></div>
+<p>The compiler emits a native object and stops before final linking.</p>
+<h2 id="215-cross-compilation">21.5 Cross compilation</h2>
+<p>A target triple selects the LLVM target. The installed LLVM build must contain the corresponding code-generation backend. A matching sysroot, C/C++ compiler, startup objects, libraries, and linker must also be available.</p>
+<p>Example object emission for Windows x86-64:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>build<span class="w"> </span>hello.pali<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--target-triple<span class="w"> </span>x86_64-pc-windows-msvc<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--compile-only<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-o<span class="w"> </span>build/hello-windows.obj
+</code></pre></div>
+<p>This emits a COFF object when the installed LLVM supports that target. It does not by itself prove a complete executable or runtime ABI.</p>
+<p>Example AArch64 Linux command, if the installed LLVM and sysroot support it:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>build<span class="w"> </span>main.pali<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cc<span class="w"> </span>aarch64-linux-gnu-gcc<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--target-triple<span class="w"> </span>aarch64-linux-gnu<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--sysroot<span class="w"> </span>/opt/sysroots/aarch64<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-o<span class="w"> </span>build/main-arm64
+</code></pre></div>
+<p>The compiler rejects unavailable LLVM targets rather than silently producing a host object. Verify the toolchain and runtime libraries for the destination.</p>
+<h2 id="216-mixed-language-package-linking">21.6 Mixed-language package linking</h2>
+<p>The native PalizScript object is emitted by LLVM. Imported C files are compiled as separate C translation units using <code>--cc</code> or <code>CC</code>. Imported C++ files use <code>--cxx</code> or <code>CXX</code>. Static/shared libraries and package-specific link options are then passed to the final linker driver.</p>
+<h2 id="217-compatibility-c-backend">21.7 Compatibility C backend</h2>
+<p>For constructs not yet lowered by the LLVM backend, the compatibility backend remains available explicitly:</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>build<span class="w"> </span>legacy_case.pali<span class="w"> </span>--backend<span class="w"> </span>c<span class="w"> </span>--cc<span class="w"> </span>clang<span class="w"> </span>-o<span class="w"> </span>build/compat
+</code></pre></div>
+<p>The compatibility backend is not the default path. It is useful for current kernel/Kbuild workflows, raw C compatibility cases, and some complex C aggregate ABI cases.</p>
+<h1 id="22-linux-kernel-module-targets">22. Linux kernel module targets</h1>
+<p>Kernel module projects use <code>target kernel</code>, <code>onload</code>, and <code>onexit</code> rather than a user-space <code>start</code> block.</p>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>realm TinyPalizDriver
+target kernel
+license &quot;GPL&quot;
+onload ps_init
+onexit ps_exit
+header &lt;linux/kernel.h&gt;
+header &lt;linux/module.h&gt;
+
+action ps_init() yields i32
+    give 0
+finish
+
+action ps_exit() yields void
+    give
+finish
+</code></pre></div>
+<p>The current LLVM backend is user-space oriented and does not emit <code>.ko</code> kernel modules. Kernel module builds use the C/Kbuild compatibility path and require matching Linux kernel headers/build tree. Do not assume that a normal user-space executable build command produces a kernel module.</p>
+<h1 id="23-compiler-command-reference">23. Compiler command reference</h1>
+<h2 id="231-paliz---version">23.1 <code>paliz --version</code></h2>
+<p>Print the installed version.</p>
+<h2 id="232-paliz-init-path">23.2 <code>paliz init [path]</code></h2>
+<p>Create a project skeleton with <code>main.pali</code>, <code>lib/</code>, and <code>build/</code> directories.</p>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>init<span class="w"> </span>MyProject
+</code></pre></div>
+<h2 id="233-paliz-check-sourcepali">23.3 <code>paliz check source.pali</code></h2>
+<p>Parse, resolve imports, and perform semantic checks.</p>
+<h2 id="234-paliz-emit-llvm-sourcepali--o-outputll">23.4 <code>paliz emit-llvm source.pali -o output.ll</code></h2>
+<p>Write optimized LLVM IR without generating C source for the PalizScript implementation.</p>
+<h2 id="235-paliz-build-sourcepali">23.5 <code>paliz build source.pali</code></h2>
+<p>Build the program. Important options:</p>
+<table>
+<thead>
+<tr>
+  <th>Option</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>-o</code>, <code>--output</code></td>
+  <td>Output executable or object path</td>
+</tr>
+<tr>
+  <td><code>--backend llvm</code></td>
+  <td>Direct LLVM backend (default)</td>
+</tr>
+<tr>
+  <td><code>--backend c</code></td>
+  <td>Compatibility C backend</td>
+</tr>
+<tr>
+  <td><code>--cc</code></td>
+  <td>C/system linker driver</td>
+</tr>
+<tr>
+  <td><code>--cxx</code></td>
+  <td>C++ compiler/linker driver</td>
+</tr>
+<tr>
+  <td><code>--target-triple</code></td>
+  <td>LLVM target triple</td>
+</tr>
+<tr>
+  <td><code>--sysroot</code></td>
+  <td>Target sysroot</td>
+</tr>
+<tr>
+  <td><code>--arch</code></td>
+  <td>Architecture hint used by package profiles/Kbuild path</td>
+</tr>
+<tr>
+  <td><code>--kernel-dir</code></td>
+  <td>Linux kernel build directory</td>
+</tr>
+<tr>
+  <td><code>--cross-compile</code></td>
+  <td>Kernel cross-compile prefix</td>
+</tr>
+<tr>
+  <td><code>--pkg-config NAME</code></td>
+  <td>Add flags from a pkg-config package; repeatable</td>
+</tr>
+<tr>
+  <td><code>--cflag FLAG</code></td>
+  <td>Additional C compile option; repeatable</td>
+</tr>
+<tr>
+  <td><code>--link-option FLAG</code></td>
+  <td>Additional linker option; repeatable</td>
+</tr>
+<tr>
+  <td><code>-I PATH</code></td>
+  <td>Additional include directory; repeatable</td>
+</tr>
+<tr>
+  <td><code>-L PATH</code></td>
+  <td>Additional library search directory; repeatable</td>
+</tr>
+<tr>
+  <td><code>-l NAME</code></td>
+  <td>Additional library; repeatable</td>
+</tr>
+<tr>
+  <td><code>-D NAME</code></td>
+  <td>Preprocessor definition; repeatable</td>
+</tr>
+<tr>
+  <td><code>-c</code>, <code>--compile-only</code></td>
+  <td>Stop after native object emission</td>
+</tr>
+<tr>
+  <td><code>--out-dir PATH</code></td>
+  <td>Kernel module output directory</td>
+</tr>
+<tr>
+  <td><code>-O 0..3</code></td>
+  <td>LLVM optimization level</td>
+</tr>
+</tbody>
+</table>
+<h2 id="236-paliz-run-sourcepali">23.6 <code>paliz run source.pali</code></h2>
+<p>Build and execute a user-space program using the selected backend and optimization level.</p>
+<h2 id="237-paliz-algorithms">23.7 <code>paliz algorithms</code></h2>
+<p>List the compiler-recognized built-in algorithms and their signatures.</p>
+<h2 id="238-psbridge">23.8 <code>psbridge</code></h2>
+<p>Analyze C headers and produce PalizScript bindings. See <a href="#17-psbridge-translating-c-headers">PSBridge</a>.</p>
+<h2 id="239-pscc-legacy">23.9 <code>pscc-legacy</code></h2>
+<p>Compile older <code>.ps</code> compatibility source. New native source should use <code>.pali</code> and <code>paliz</code>.</p>
+<h1 id="24-errors-diagnostics-and-troubleshooting">24. Errors, diagnostics, and troubleshooting</h1>
+<h2 id="241-unknown-type">24.1 Unknown type</h2>
+<p>Make sure the type is a supported scalar, a declared <code>layout</code>, <code>choice</code>, <code>alias</code>, or imported external type. Check that the local package binding exists and that the <code>use</code> name matches the directory/manifest name.</p>
+<h2 id="242-import-not-found">24.2 Import not found</h2>
+<p>Verify the project contains <code>lib/&lt;package&gt;/</code>, a matching header, and the required <code>.psbind</code> file when a manifest is present. Package paths must remain inside <code>lib/</code>.</p>
+<h2 id="243-linker-cannot-find-a-library">24.3 Linker cannot find a library</h2>
+<p>Check <code>library_dirs</code>, <code>library_files</code>, <code>link_libraries</code>, <code>pkg_config</code>, <code>-L</code>, and <code>-l</code>. Ensure the library was built for the same target triple, ABI, runtime, and sysroot as the PalizScript program.</p>
+<h2 id="244-clang-cannot-parse-a-c-header">24.4 Clang cannot parse a C header</h2>
+<p>Run PSBridge with the same target and header search paths as the library build. Check <code>--target</code>, <code>--sysroot</code>, <code>-I</code>, <code>-D</code>, and <code>--clang-arg</code> values.</p>
+<h2 id="245-llvm-target-unavailable">24.5 LLVM target unavailable</h2>
+<p>The installed <code>llvmlite</code> build may not contain the requested architecture backend. Install an LLVM/llvmlite distribution that includes the target and provide a matching linker/sysroot. The compiler reports a missing target rather than silently using the host.</p>
+<h2 id="246-packet-monitor-opens-no-interface">24.6 Packet monitor opens no interface</h2>
+<p>List interfaces using a libpcap/Npcap inspection tool or specify the interface name in <code>monitor packets on &quot;...&quot;</code>. Check capture permissions, Npcap installation, and whether the selected adapter is active.</p>
+<h2 id="247-packet-monitor-receives-no-matching-packets">24.7 Packet monitor receives no matching packets</h2>
+<p>Confirm the traffic is visible on the chosen interface and that the packet is IPv4 with the exact source address. The monitor uses an IPv4 BPF predicate and does not enable promiscuous mode.</p>
+<h1 id="25-current-implementation-boundaries">25. Current implementation boundaries</h1>
+<p>This reference documents the language and tools available in PalizScript 0.14.0. The following boundaries are important when writing production systems software:</p>
+<ul>
+<li>The compiler frontend and CLI are Python-based; the compiler is not self-hosting.</li>
+<li>User-space <code>.pali</code> code is lowered directly to LLVM IR by default.</li>
+<li>GCC/Clang remain the final system linker drivers and compile imported C/C++ source files.</li>
+<li>Some C ABI aggregate cases, bit-fields, unions, and raw C blocks are not yet lowered by the LLVM backend; the compatibility C backend or a C wrapper may be needed.</li>
+<li>Kernel modules use the C/Kbuild compatibility route, not the current direct LLVM user-space backend.</li>
+<li>Cross-compilation availability depends on the targets bundled with the installed LLVM/llvmlite build and a matching target sysroot/linker.</li>
+<li>PSBridge translates supported C declarations and ABI metadata; it does not translate arbitrary C implementation code.</li>
+<li>C++ libraries should expose a stable C ABI adapter.</li>
+<li>The network <code>monitor</code> feature is IPv4-only, passive, and constrained to the documented predicate grammar. It does not block traffic.</li>
+<li>The packet monitor's BPF filter is installed through libpcap/Npcap. The operating system and capture driver determine which packets are visible to the process.</li>
+</ul>
+<h1 id="26-compact-grammar-reference">26. Compact grammar reference</h1>
+<p>The grammar below describes the supported native source forms at a high level. It is intentionally a compact reference, not a replacement for the semantic rules in the preceding chapters. The native frontend is line-oriented for declarations and block keywords; expressions are parsed by the compiler's expression parser after native keyword lowering.</p>
+<div class="codeblock"><div class="code-label">ebnf</div><pre><code><span class="k">source          </span><span class="o">=</span> <span class="k">realm-decl</span><span class="p">,</span> <span class="p">{</span> <span class="k">top-level-decl </span><span class="p">}</span> <span class="p">;</span>
+<span class="k">realm-decl      </span><span class="o">=</span> <span class="s2">&quot;realm&quot;</span><span class="p">,</span> <span class="k">identifier </span><span class="p">;</span>
+<span class="k">target-decl     </span><span class="o">=</span> <span class="s2">&quot;target&quot;</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;native&quot;</span> <span class="p">|</span> <span class="s2">&quot;linux-user&quot;</span> <span class="p">|</span> <span class="s2">&quot;kernel&quot;</span><span class="p">)</span> <span class="p">;</span>
+
+ <span class="k">top-level-decl  </span><span class="o">=</span> <span class="k">target-decl</span>
+                 <span class="p">|</span> <span class="s2">&quot;arch&quot;</span><span class="p">,</span> <span class="k">identifier</span>
+                 <span class="p">|</span> <span class="s2">&quot;license&quot;</span><span class="p">,</span> <span class="k">string</span>
+                 <span class="p">|</span> <span class="s2">&quot;about&quot;</span><span class="p">,</span> <span class="k">string</span>
+                 <span class="p">|</span> <span class="s2">&quot;onload&quot;</span><span class="p">,</span> <span class="k">identifier</span>
+                 <span class="p">|</span> <span class="s2">&quot;onexit&quot;</span><span class="p">,</span> <span class="k">identifier</span>
+                 <span class="p">|</span> <span class="s2">&quot;use&quot;</span><span class="p">,</span> <span class="k">string</span>
+                 <span class="p">|</span> <span class="s2">&quot;header&quot;</span><span class="p">,</span> <span class="k">header-name</span>
+                 <span class="p">|</span> <span class="s2">&quot;link&quot;</span><span class="p">,</span> <span class="k">string</span>
+                 <span class="p">|</span> <span class="s2">&quot;search&quot;</span><span class="p">,</span> <span class="k">string</span>
+                 <span class="p">|</span> <span class="k">alias-decl</span>
+                 <span class="p">|</span> <span class="k">callback-decl</span>
+                 <span class="p">|</span> <span class="k">foreign-decl</span>
+                 <span class="p">|</span> <span class="k">layout-decl</span>
+                 <span class="p">|</span> <span class="k">choice-decl</span>
+                 <span class="p">|</span> <span class="k">action-decl</span>
+                 <span class="p">|</span> <span class="k">start-decl</span>
+                 <span class="p">|</span> <span class="k">global-decl</span>
+                 <span class="p">|</span> <span class="k">monitor-decl </span><span class="p">;</span>
+
+<span class="k">alias-decl      </span><span class="o">=</span> <span class="s2">&quot;alias&quot;</span><span class="p">,</span> <span class="k">identifier</span><span class="p">,</span> <span class="s2">&quot;=&quot;</span><span class="p">,</span> <span class="k">type </span><span class="p">;</span>
+<span class="k">callback-decl   </span><span class="o">=</span> <span class="s2">&quot;signal&quot;</span><span class="p">,</span> <span class="k">identifier</span><span class="p">,</span> <span class="s2">&quot;=&quot;</span><span class="p">,</span> <span class="s2">&quot;(&quot;</span><span class="p">,</span> <span class="p">[</span> <span class="k">parameters </span><span class="p">],</span> <span class="s2">&quot;)&quot;</span><span class="p">,</span> <span class="s2">&quot;yields&quot;</span><span class="p">,</span> <span class="k">type </span><span class="p">;</span>
+<span class="k">action-decl     </span><span class="o">=</span> <span class="s2">&quot;action&quot;</span><span class="p">,</span> <span class="k">identifier</span><span class="p">,</span> <span class="s2">&quot;(&quot;</span><span class="p">,</span> <span class="p">[</span> <span class="k">parameters </span><span class="p">],</span> <span class="s2">&quot;)&quot;</span><span class="p">,</span> <span class="s2">&quot;yields&quot;</span><span class="p">,</span> <span class="k">type</span><span class="p">,</span> <span class="k">block </span><span class="p">;</span>
+<span class="k">start-decl      </span><span class="o">=</span> <span class="s2">&quot;start&quot;</span><span class="p">,</span> <span class="p">[</span> <span class="s2">&quot;yields&quot;</span><span class="p">,</span> <span class="k">type </span><span class="p">],</span> <span class="k">block </span><span class="p">;</span>
+<span class="k">parameters      </span><span class="o">=</span> <span class="k">parameter</span><span class="p">,</span> <span class="p">{</span> <span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="k">parameter </span><span class="p">}</span> <span class="p">;</span>
+<span class="k">parameter       </span><span class="o">=</span> <span class="k">identifier</span><span class="p">,</span> <span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="k">type </span><span class="p">;</span>
+
+<span class="k">global-decl     </span><span class="o">=</span> <span class="p">(</span><span class="s2">&quot;global&quot;</span> <span class="p">|</span> <span class="s2">&quot;constant&quot;</span><span class="p">),</span> <span class="k">identifier</span><span class="p">,</span> <span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="k">type</span><span class="p">,</span> <span class="p">[</span> <span class="s2">&quot;:=&quot;</span><span class="p">,</span> <span class="k">expression </span><span class="p">]</span> <span class="p">;</span>
+<span class="k">layout-decl     </span><span class="o">=</span> <span class="s2">&quot;layout&quot;</span><span class="p">,</span> <span class="k">identifier</span><span class="p">,</span> <span class="p">[</span> <span class="s2">&quot;packed&quot;</span> <span class="p">],</span> <span class="k">layout-body </span><span class="p">;</span>
+<span class="k">layout-body     </span><span class="o">=</span> <span class="p">{</span> <span class="k">field-decl </span><span class="p">},</span> <span class="s2">&quot;finish&quot;</span> <span class="p">;</span>
+<span class="k">field-decl      </span><span class="o">=</span> <span class="k">identifier</span><span class="p">,</span> <span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="k">type</span><span class="p">,</span> <span class="p">[</span> <span class="s2">&quot;bits&quot;</span><span class="p">,</span> <span class="k">integer-literal </span><span class="p">]</span> <span class="p">;</span>
+<span class="k">choice-decl     </span><span class="o">=</span> <span class="s2">&quot;choice&quot;</span><span class="p">,</span> <span class="k">identifier</span><span class="p">,</span> <span class="p">[</span> <span class="s2">&quot;as&quot;</span><span class="p">,</span> <span class="k">type </span><span class="p">],</span> <span class="k">choice-body </span><span class="p">;</span>
+<span class="k">choice-body     </span><span class="o">=</span> <span class="p">{</span> <span class="k">identifier</span><span class="p">,</span> <span class="p">[</span> <span class="s2">&quot;=&quot;</span><span class="p">,</span> <span class="k">integer-literal </span><span class="p">]</span> <span class="p">},</span> <span class="s2">&quot;finish&quot;</span> <span class="p">;</span>
+
+<span class="k">foreign-decl    </span><span class="o">=</span> <span class="s2">&quot;foreign action&quot;</span><span class="p">,</span> <span class="k">identifier</span><span class="p">,</span> <span class="s2">&quot;(&quot;</span><span class="p">,</span> <span class="p">[</span> <span class="k">parameters </span><span class="p">],</span> <span class="s2">&quot;)&quot;</span><span class="p">,</span> <span class="s2">&quot;yields&quot;</span><span class="p">,</span> <span class="k">type</span>
+                 <span class="p">|</span> <span class="s2">&quot;foreign type&quot;</span><span class="p">,</span> <span class="k">identifier</span>
+                 <span class="p">|</span> <span class="s2">&quot;foreign layout&quot;</span><span class="p">,</span> <span class="k">identifier</span>
+                 <span class="p">|</span> <span class="s2">&quot;foreign choice&quot;</span><span class="p">,</span> <span class="k">identifier</span>
+                 <span class="p">|</span> <span class="s2">&quot;foreign object&quot;</span><span class="p">,</span> <span class="k">identifier</span><span class="p">,</span> <span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="k">type </span><span class="p">;</span>
+
+<span class="k">block           </span><span class="o">=</span> <span class="k">statement</span><span class="p">,</span> <span class="p">{</span> <span class="k">statement </span><span class="p">},</span> <span class="s2">&quot;finish&quot;</span> <span class="p">;</span>
+<span class="k">statement       </span><span class="o">=</span> <span class="k">variable-decl</span>
+                 <span class="p">|</span> <span class="k">assignment</span>
+                 <span class="p">|</span> <span class="k">expression</span>
+                 <span class="p">|</span> <span class="k">conditional</span>
+                 <span class="p">|</span> <span class="k">during-loop</span>
+                 <span class="p">|</span> <span class="k">repeat-loop</span>
+                 <span class="p">|</span> <span class="k">forever-loop</span>
+                 <span class="p">|</span> <span class="s2">&quot;give&quot;</span><span class="p">,</span> <span class="p">[</span> <span class="k">expression </span><span class="p">]</span>
+                 <span class="p">|</span> <span class="s2">&quot;stop&quot;</span>
+                 <span class="p">|</span> <span class="s2">&quot;skip&quot;</span>
+                 <span class="p">|</span> <span class="k">pointer-store </span><span class="p">;</span>
+<span class="k">variable-decl   </span><span class="o">=</span> <span class="s2">&quot;let&quot;</span><span class="p">,</span> <span class="k">identifier</span><span class="p">,</span> <span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="k">type</span><span class="p">,</span> <span class="p">[</span> <span class="s2">&quot;:=&quot;</span><span class="p">,</span> <span class="k">initializer </span><span class="p">]</span> <span class="p">;</span>
+<span class="k">conditional     </span><span class="o">=</span> <span class="s2">&quot;when&quot;</span><span class="p">,</span> <span class="k">expression</span><span class="p">,</span> <span class="k">block</span><span class="p">,</span>
+                  <span class="p">[</span> <span class="s2">&quot;otherwise when&quot;</span><span class="p">,</span> <span class="k">expression</span><span class="p">,</span> <span class="k">block </span><span class="p">],</span>
+                  <span class="p">[</span> <span class="s2">&quot;otherwise&quot;</span><span class="p">,</span> <span class="k">block </span><span class="p">]</span> <span class="p">;</span>
+<span class="k">during-loop     </span><span class="o">=</span> <span class="s2">&quot;during&quot;</span><span class="p">,</span> <span class="k">expression</span><span class="p">,</span> <span class="k">block </span><span class="p">;</span>
+<span class="k">repeat-loop     </span><span class="o">=</span> <span class="s2">&quot;repeat&quot;</span><span class="p">,</span> <span class="k">identifier</span><span class="p">,</span> <span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="k">type</span><span class="p">,</span> <span class="s2">&quot;from&quot;</span><span class="p">,</span> <span class="k">expression</span><span class="p">,</span>
+                  <span class="s2">&quot;until&quot;</span><span class="p">,</span> <span class="k">expression</span><span class="p">,</span> <span class="p">[</span> <span class="s2">&quot;step&quot;</span><span class="p">,</span> <span class="k">expression </span><span class="p">],</span> <span class="k">block </span><span class="p">;</span>
+<span class="k">forever-loop    </span><span class="o">=</span> <span class="s2">&quot;forever&quot;</span><span class="p">,</span> <span class="k">block </span><span class="p">;</span>
+<span class="k">pointer-store   </span><span class="o">=</span> <span class="s2">&quot;store&quot;</span><span class="p">,</span> <span class="k">identifier</span><span class="p">,</span> <span class="s2">&quot;:=&quot;</span><span class="p">,</span> <span class="k">expression </span><span class="p">;</span>
+
+<span class="k">monitor-decl    </span><span class="o">=</span> <span class="s2">&quot;monitor packets on&quot;</span><span class="p">,</span> <span class="k">string</span><span class="p">,</span>
+                  <span class="s2">&quot;where&quot;</span><span class="p">,</span> <span class="k">monitor-predicate</span><span class="p">,</span>
+                  <span class="s2">&quot;report&quot;</span><span class="p">,</span> <span class="k">string</span><span class="p">,</span>
+                  <span class="s2">&quot;finish&quot;</span> <span class="p">;</span>
+<span class="k">monitor-predicate </span><span class="o">=</span> <span class="k">monitor-atom</span><span class="p">,</span> <span class="p">{</span> <span class="s2">&quot;and&quot;</span><span class="p">,</span> <span class="k">monitor-atom </span><span class="p">}</span> <span class="p">;</span>
+<span class="k">monitor-atom    </span><span class="o">=</span> <span class="s2">&quot;packet.source == ipv4(&quot;</span><span class="p">,</span> <span class="k">string</span><span class="p">,</span> <span class="s2">&quot;)&quot;</span>
+                 <span class="p">|</span> <span class="s2">&quot;packet.destination == ipv4(&quot;</span><span class="p">,</span> <span class="k">string</span><span class="p">,</span> <span class="s2">&quot;)&quot;</span>
+                 <span class="p">|</span> <span class="s2">&quot;packet.protocol ==&quot;</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;tcp&quot;</span> <span class="p">|</span> <span class="s2">&quot;udp&quot;</span> <span class="p">|</span> <span class="s2">&quot;icmp&quot;</span><span class="p">)</span>
+                 <span class="p">|</span> <span class="p">(</span><span class="s2">&quot;packet.port&quot;</span> <span class="p">|</span> <span class="s2">&quot;packet.source_port&quot;</span> <span class="p">|</span> <span class="s2">&quot;packet.destination_port&quot;</span><span class="p">),</span> <span class="s2">&quot;==&quot;</span><span class="p">,</span> <span class="k">integer-literal </span><span class="p">;</span>
+
+<span class="k">type            </span><span class="o">=</span> <span class="p">[</span> <span class="s2">&quot;const&quot;</span> <span class="p">|</span> <span class="s2">&quot;volatile&quot;</span> <span class="p">],</span> <span class="k">identifier</span><span class="p">,</span>
+                  <span class="p">{</span> <span class="s2">&quot;*&quot;</span> <span class="p">},</span> <span class="p">[</span> <span class="s2">&quot;[&quot;</span><span class="p">,</span> <span class="k">integer-literal</span><span class="p">,</span> <span class="s2">&quot;]&quot;</span> <span class="p">]</span>
+                 <span class="p">|</span> <span class="s2">&quot;ref&lt;&quot;</span><span class="p">,</span> <span class="k">type</span><span class="p">,</span> <span class="s2">&quot;&gt;&quot;</span>
+                 <span class="p">|</span> <span class="s2">&quot;view&lt;&quot;</span><span class="p">,</span> <span class="k">type</span><span class="p">,</span> <span class="s2">&quot;&gt;&quot;</span>
+                 <span class="p">|</span> <span class="s2">&quot;mut&lt;&quot;</span><span class="p">,</span> <span class="k">type</span><span class="p">,</span> <span class="s2">&quot;&gt;&quot;</span>
+                 <span class="p">|</span> <span class="s2">&quot;readonly&lt;&quot;</span><span class="p">,</span> <span class="k">type</span><span class="p">,</span> <span class="s2">&quot;&gt;&quot;</span>
+                 <span class="p">|</span> <span class="s2">&quot;array&lt;&quot;</span><span class="p">,</span> <span class="k">type</span><span class="p">,</span> <span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="k">integer-literal</span><span class="p">,</span> <span class="s2">&quot;&gt;&quot;</span>
+                 <span class="p">|</span> <span class="s2">&quot;buffer&lt;&quot;</span><span class="p">,</span> <span class="k">type</span><span class="p">,</span> <span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="k">integer-literal</span><span class="p">,</span> <span class="s2">&quot;&gt;&quot;</span>
+                 <span class="p">|</span> <span class="s2">&quot;fn(&quot;</span><span class="p">,</span> <span class="p">[</span> <span class="k">parameters </span><span class="p">],</span> <span class="s2">&quot;) -&gt;&quot;</span><span class="p">,</span> <span class="k">type </span><span class="p">;</span>
+</code></pre></div>
+<p>The grammar intentionally omits C-style braces and semicolons from native <code>.pali</code> blocks. It also omits unsupported monitor conditions. For the exact accepted packet predicate forms, see <a href="#19-declarative-network-monitoring">Declarative network monitoring</a>.</p>
+<h1 id="27-quick-reference">27. Quick reference</h1>
+<h2 id="minimal-program">Minimal program</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>realm Hello
+target native
+
+start yields i32
+    give 0
+finish
+</code></pre></div>
+<h2 id="function">Function</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>action add(a: i32, b: i32) yields i32
+    give a + b
+finish
+</code></pre></div>
+<h2 id="conditional">Conditional</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>when ready
+    run_task()
+otherwise
+    wait_task()
+finish
+</code></pre></div>
+<h2 id="loop">Loop</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>repeat index: u32 from 0 until 10 step 1
+    process(index)
+finish
+</code></pre></div>
+<h2 id="structure">Structure</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>layout PacketHeader packed
+    kind: u16
+    length: u16
+finish
+</code></pre></div>
+<h2 id="callback">Callback</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>signal PacketHandler = (data: view&lt;u8&gt;, length: usize) yields i32
+</code></pre></div>
+<h2 id="pointer">Pointer</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>let value: u32 := 7u32
+let pointer: ref&lt;u32&gt; := address value
+store pointer := 9u32
+</code></pre></div>
+<h2 id="c-library">C library</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>use &quot;netkit&quot;
+</code></pre></div>
+<h2 id="packet-monitor">Packet monitor</h2>
+<div class="codeblock"><div class="code-label">pali</div><pre><code>monitor packets on &quot;default&quot;
+    where packet.source == ipv4(&quot;185.147.179.11&quot;)
+    report &quot;پکت دریافت شد !&quot;
+finish
+</code></pre></div>
+<h2 id="main-build-commands">Main build commands</h2>
+<div class="codeblock"><div class="code-label">bash</div><pre><code>paliz<span class="w"> </span>check<span class="w"> </span>main.pali
+paliz<span class="w"> </span>emit-llvm<span class="w"> </span>main.pali<span class="w"> </span>-o<span class="w"> </span>build/main.ll
+paliz<span class="w"> </span>build<span class="w"> </span>main.pali<span class="w"> </span>--cc<span class="w"> </span>clang<span class="w"> </span>-O<span class="w"> </span><span class="m">2</span><span class="w"> </span>-o<span class="w"> </span>build/main
+paliz<span class="w"> </span>run<span class="w"> </span>main.pali<span class="w"> </span>--cc<span class="w"> </span>clang<span class="w"> </span>-O<span class="w"> </span><span class="m">2</span>
+</code></pre></div>
+<h1 id="28-compilation-pipeline-and-generated-artifacts">28. Compilation pipeline and generated artifacts</h1>
+<p>This chapter describes what each compiler stage produces. It is useful when a program passes syntax checking but fails during native code generation or final linking.</p>
+<h2 id="28-1-the-user-space-pipeline">28.1 The user-space pipeline</h2>
+<p>For the direct LLVM backend, compilation follows this sequence:</p>
+<pre><code class="language-text">.pali source
+    -&gt; native lexer/parser and syntax lowering
+    -&gt; PalizScript AST
+    -&gt; semantic and type checking
+    -&gt; LLVM IR construction
+    -&gt; LLVM optimization pipeline
+    -&gt; target-specific object file
+    -&gt; system linker driver
+    -&gt; executable
+</code></pre>
+<p>The LLVM backend does not translate ordinary <code>.pali</code> function bodies into C as an intermediate step. <code>llvmlite</code> is used to construct LLVM IR, configure the target machine, run the selected optimization pipeline, and emit the object file. The system linker driver is still required to combine that object with startup files, runtime libraries, imported native objects, and system libraries.</p>
+<p>The compiler driver can also invoke a C compiler for imported <code>.c</code> translation units and a C++ compiler for imported <code>.cpp</code>, <code>.cc</code>, or <code>.cxx</code> translation units. Those units keep their original language and ABI. A project containing C++ implementation files therefore needs a compatible C++ compiler and standard library in addition to the PalizScript compiler.</p>
+<h2 id="28-2-the-principal-commands">28.2 The principal commands</h2>
+<pre><code class="language-bash"># Parse and type-check without producing a native executable
+paliz check main.pali
+
+# Write optimized LLVM IR for inspection
+paliz emit-llvm main.pali -o build/main.ll
+
+# Build and link a native executable
+paliz build main.pali --cc clang -O 2 -o build/main
+
+# Stop after emitting the PalizScript object file
+paliz build main.pali --cc clang --compile-only -o build/main.o
+
+# Build and execute through the compiler driver
+paliz run main.pali --cc clang -O 2
+</code></pre>
+<p>The object emitted for PalizScript code is named from the requested output using the compiler's <code>.paliz.o</code> convention. <code>--compile-only</code> stops before the final link step; it does not prove that the selected system libraries or the final executable can be linked or run.</p>
+<h2 id="28-3-optimization-levels">28.3 Optimization levels</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>LLVM behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-O 0</code></td>
+<td>No LLVM module optimization pass pipeline</td>
+</tr>
+<tr>
+<td><code>-O 1</code></td>
+<td>LLVM speed optimization level 1</td>
+</tr>
+<tr>
+<td><code>-O 2</code></td>
+<td>LLVM speed optimization level 2; default</td>
+</tr>
+<tr>
+<td><code>-O 3</code></td>
+<td>LLVM speed optimization level 3</td>
+</tr>
+</tbody>
+</table>
+<p>Optimization changes generated machine code. It does not repair an incorrect type declaration, an ABI mismatch, an invalid pointer, or a missing library. Compare behavior in the same target configuration when testing different optimization levels.</p>
+<h2 id="28-4-inspecting-a-failure-by-stage">28.4 Inspecting a failure by stage</h2>
+<p>Use <code>paliz check</code> first. If checking succeeds but <code>emit-llvm</code> fails, the issue is in lowering or LLVM target setup rather than the final linker. If LLVM IR is emitted and object generation succeeds but the executable does not link, inspect the system linker command, library search paths, object architecture, and imported ABI. If linking succeeds but runtime behavior is incorrect, validate structure layout, pointer lifetime, calling convention, and the library's documented ownership rules.</p>
+<h1 id="29-foreign-abi-and-memory-boundaries">29. Foreign ABI and memory boundaries</h1>
+<p>PalizScript's C interoperability is an explicit boundary between two compilation models. The <code>.psbind</code> declarations describe external names and types; the original C header and the target C compiler remain authoritative for the implementation's actual ABI.</p>
+<h2 id="29-1-use-c-abi-types-where-the-api-uses-c-types">29.1 Use C ABI types where the API uses C types</h2>
+<p>For declarations that correspond to platform C types, use the <code>c_*</code> and standard ABI names documented in Chapter 6, such as <code>c_int</code>, <code>c_long</code>, <code>size_t</code>, <code>ssize_t</code>, <code>uintptr_t</code>, and <code>ptrdiff_t</code>. Do not assume that <code>long</code>, pointer-sized integers, or alignment rules have the same size on every operating system. For example, common 64-bit Unix ABIs use LP64 while 64-bit Windows commonly uses LLP64.</p>
+<p>A fixed-width integer such as <code>u32</code> expresses a 32-bit unsigned value. A C ABI name such as <code>c_long</code> expresses the target platform's C <code>long</code>. These types are not interchangeable merely because they happen to have the same width on one development machine.</p>
+<h2 id="29-2-opaque-types-and-external-records">29.2 Opaque types and external records</h2>
+<p>An opaque C handle should be declared as an external type when PalizScript does not need to access its fields:</p>
+<pre><code class="language-pali">foreign type database_handle
+foreign action database_open(path: view&lt;char&gt;) yields ref&lt;database_handle&gt;
+foreign action database_close(handle: ref&lt;database_handle&gt;) yields i32
+</code></pre>
+<p>For an external record whose fields are part of the interface, use the supported external layout declaration and keep its field order, widths, and qualifiers consistent with the C header. Do not copy a guessed structure definition into PalizScript. The actual C compiler determines the target record layout, including padding and alignment.</p>
+<p>A <code>foreign type</code> declaration only states that a named external type exists. It does not create storage, expose fields, or prove that two different handles have compatible layouts.</p>
+<h2 id="29-3-pointer-lifetime-and-ownership">29.3 Pointer lifetime and ownership</h2>
+<p>A pointer type describes how a value is passed; it does not automatically tell the compiler who owns the allocation or how long the pointed-to object remains valid. Follow the foreign library's contract:</p>
+<ul>
+<li>Do not use a pointer after the library has invalidated or freed the object.</li>
+<li>Do not free memory with a different allocator from the one that created it unless the API explicitly permits this.</li>
+<li>Keep callback state alive for as long as the native library may invoke the callback.</li>
+<li>Follow the API's synchronization rules when a pointer is shared across threads.</li>
+<li>Treat a null pointer as valid only when the corresponding C API allows it.</li>
+</ul>
+<p>When possible, expose paired creation/destruction functions and explicit error returns in a C adapter. These conventions make the ABI easier to audit from PalizScript.</p>
+<h2 id="29-4-const-mutability-and-buffer-length">29.4 <code>const</code>, mutability, and buffer length</h2>
+<p>Preserve <code>const</code> in foreign declarations. A pointer to read-only input must not be treated as writable storage. For byte buffers, pass the length explicitly when the C API expects a pointer plus a size; a pointer alone does not communicate the allocation length. Do not assume that a C string and a length-delimited byte array have the same termination rules.</p>
+<h1 id="30-local-package-manifest-and-resolution-contract">30. Local package manifest and resolution contract</h1>
+<p>A local native package is a directory under the project's <code>lib/</code> folder. Its manifest describes how its declarations, source files, binary artifacts, and link dependencies are connected. The standard manifest format is <code>paliz-c-package-v1</code>.</p>
+<h2 id="30-1-manifest-example">30.1 Manifest example</h2>
+<pre><code class="language-json">{
+  "format": "paliz-c-package-v1",
+  "name": "netkit",
+  "headers": ["include/netkit.h"],
+  "binding": "netkit.psbind",
+  "include_dirs": ["include"],
+  "source_globs": ["src/**/*.c"],
+  "cpp_source_globs": [],
+  "library_dirs": ["lib/{target}", "lib"],
+  "library_files": [],
+  "link_libraries": [],
+  "link_options": [],
+  "compile_options": [],
+  "defines": [],
+  "pkg_config": [],
+  "dependencies": [],
+  "requires_cxx": false,
+  "targets": {}
+}
+</code></pre>
+<p>The <code>headers</code> field identifies public C headers associated with the package. <code>binding</code> points to the generated <code>.psbind</code> sidecar. <code>include_dirs</code> supplies the include roots needed when the compiler emits or compiles the foreign declarations.</p>
+<h2 id="30-2-source-and-binary-package-forms">30.2 Source and binary package forms</h2>
+<p>A source package can list C translation units in <code>source_globs</code> and C++ translation units in <code>cpp_source_globs</code>. The C++ compiler is used for C++ implementation units. If <code>requires_cxx</code> is true, the final link must use a compatible C++ toolchain/runtime.</p>
+<p>A binary package can list prebuilt archives or shared libraries in <code>library_files</code>, with search roots in <code>library_dirs</code>. A prebuilt library must match the requested architecture, operating-system ABI, C runtime, compiler ABI, and debug/release expectations. A filename existing on disk is not evidence that it is compatible with the selected target.</p>
+<p>If a package selects prebuilt <code>library_files</code>, the package resolver does not also compile the package's implementation sources as a second implementation. Avoid declaring the same implementation both as a source build and as a prebuilt archive unless the manifest intentionally describes distinct components.</p>
+<h2 id="30-3-paths-targets-and-dependencies">30.3 Paths, targets, and dependencies</h2>
+<p>Package paths are relative to the package root and must remain inside that root. The <code>{target}</code> placeholder allows a package to keep target-specific binaries in separate directories, for example <code>lib/x86_64-unknown-linux-gnu/</code> and <code>lib/aarch64-linux-gnu/</code>.</p>
+<p>The <code>dependencies</code> field names other local packages under <code>lib/</code>. Dependencies are resolved recursively. A dependency cycle is an error because it prevents a deterministic package order. System libraries belong in <code>link_libraries</code> or <code>pkg_config</code>; they are not automatically copied into the package directory.</p>
+<p>The <code>targets</code> object can hold target-specific metadata where a package needs different library files, options, or definitions for different ABI triples. Keep the metadata aligned with the actual compiler configuration used to build the library.</p>
+<h2 id="30-4-reproducible-package-layout">30.4 Reproducible package layout</h2>
+<pre><code class="language-text">project/
+├── main.pali
+└── lib/
+    └── netkit/
+        ├── paliz.package.json
+        ├── netkit.psbind
+        ├── include/netkit.h
+        ├── src/socket.c
+        └── lib/x86_64-unknown-linux-gnu/libnetkit.a
+</code></pre>
+<p>Keep the public header, binding, manifest, and implementation artifact under the same package root. If the header or ABI configuration changes, regenerate the binding and rebuild the native library for the same target.</p>
+<h1 id="31-psbridge-binding-generation-target-identity-and-reports">31. PSBridge: binding generation, target identity, and reports</h1>
+<p>PSBridge analyzes a C header with Clang's target-aware AST. It translates supported declarations into a PalizScript <code>.psbind</code> file. It does not translate arbitrary C implementation code into <code>.pali</code> and does not replace the original library binary.</p>
+<h2 id="31-1-why-the-target-configuration-matters">31.1 Why the target configuration matters</h2>
+<p>C headers can select different declarations using preprocessor conditions, platform headers, compiler attributes, and feature macros. The same header may expose a different public structure or function declaration when compiled for Windows rather than Linux. Therefore, a binding generated for one ABI should not be reused blindly for another ABI.</p>
+<p>The essential inputs are:</p>
+<ul>
+<li>the target triple;</li>
+<li>the target sysroot, when cross-compiling;</li>
+<li>public include directories (<code>-I</code>);</li>
+<li>feature and platform definitions (<code>-D</code>);</li>
+<li>additional Clang arguments required by the original build.</li>
+</ul>
+<p>The header analysis and the final library build must use equivalent target and preprocessor settings. Otherwise, a syntactically valid binding can describe a different API from the binary being linked.</p>
+<h2 id="31-2-typical-command">31.2 Typical command</h2>
+<pre><code class="language-bash">psbridge lib/netkit/include/netkit.h \
+  --name netkit \
+  --target x86_64-unknown-linux-gnu \
+  -I lib/netkit/include \
+  -DNETKIT_ENABLE_TLS=1
+</code></pre>
+<p>For a cross target:</p>
+<pre><code class="language-bash">psbridge lib/netkit/include/netkit.h \
+  --name netkit \
+  --target aarch64-linux-gnu \
+  --sysroot /opt/sysroots/aarch64 \
+  -I lib/netkit/include \
+  -DNETKIT_ENABLE_TLS=1
+</code></pre>
+<h2 id="31-3-generated-files">31.3 Generated files</h2>
+<p>The normal output contains:</p>
+<ul>
+<li><code>netkit.psbind</code>: declarations consumed by PalizScript;</li>
+<li><code>netkit.psbridge.json</code>: machine-readable target and input metadata;</li>
+<li><code>PALIZ_BINDING_REPORT.md</code>: human-readable summary, including skipped or unsupported declarations.</li>
+</ul>
+<p>The metadata records the target and the relevant header/preprocessor identity so that a later build can identify when the header or configuration changed. Treat the report as part of the review, not as optional decoration.</p>
+<h2 id="31-4-supported-declarations-and-wrapper-boundary">31.4 Supported declarations and wrapper boundary</h2>
+<p>The implemented translation subset includes supported function prototypes, scalar and typedef types, common pointer qualifiers, named records and enumerations, supported fixed arrays, selected bit-fields, and external globals. Clang performs preprocessing and target-aware type analysis; the binding generator then maps the supported AST forms to PalizScript declarations.</p>
+<p>Some declarations intentionally require a wrapper instead of a guessed translation. Examples include C++ classes/templates/overloads, anonymous aggregates, flexible array members, complex pointer-to-array/function declarators, non-default calling conventions, compiler vector types, and callbacks outside the implemented function-pointer subset. A C adapter with a smaller and stable public header is usually the clearest boundary.</p>
+<p>Use <code>--strict</code> in automated builds when skipped declarations must fail the binding step. A successful non-strict run means the supported declarations were emitted; it does not mean every declaration in the original header was translated.</p>
+<h1 id="32-c-libraries-and-a-stable-c-abi-adapter">32. C++ libraries and a stable C ABI adapter</h1>
+<p>C++ APIs contain language features that are not directly represented by the C ABI: classes, templates, overload resolution, exceptions, constructors, destructors, and C++ standard-library types. The recommended boundary is a small C-compatible adapter that calls the C++ implementation internally.</p>
+<h2 id="32-1-adapter-design">32.1 Adapter design</h2>
+<p>A public adapter header should use C-compatible scalar types, opaque handles, pointer-plus-length buffers, and explicit error codes. For a header included from both C and C++, wrap declarations in the standard <code>__cplusplus</code> guard:</p>
+<pre><code class="language-c">#ifndef PALIZ_RENDERER_H
+#define PALIZ_RENDERER_H
+
+#include &lt;stddef.h&gt;
+#include &lt;stdint.h&gt;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct ps_renderer ps_renderer;
+
+ps_renderer *ps_renderer_create(void);
+void ps_renderer_destroy(ps_renderer *renderer);
+int32_t ps_renderer_draw(ps_renderer *renderer,
+                         const uint8_t *pixels,
+                         size_t length);
+
+#ifdef __cplusplus
+}
+#endif
+#endif
+</code></pre>
+<p>The implementation can remain C++:</p>
+<pre><code class="language-cpp">#include "renderer.hpp"
+#include "paliz_renderer.h"
+
+struct ps_renderer {
+    Renderer value;
+};
+
+extern "C" ps_renderer *ps_renderer_create(void) {
+    try {
+        return new ps_renderer{};
+    } catch (...) {
+        return nullptr;
+    }
+}
+
+extern "C" void ps_renderer_destroy(ps_renderer *renderer) {
+    delete renderer;
+}
+
+extern "C" int32_t ps_renderer_draw(ps_renderer *renderer,
+                                     const uint8_t *pixels,
+                                     size_t length) {
+    if (!renderer || (!pixels &amp;&amp; length != 0))
+        return -1;
+    try {
+        renderer-&gt;value.draw(pixels, length);
+        return 0;
+    } catch (...) {
+        return -2;
+    }
+}
+</code></pre>
+<p>This is an adapter pattern, not a built-in PalizScript facility. The C++ implementation owns the opaque object; the caller must pair each successful creation with the documented destruction function. Exceptions are converted to error codes rather than crossing the C ABI boundary.</p>
+<h2 id="32-2-package-configuration">32.2 Package configuration</h2>
+<p>Place the C-compatible header in <code>headers</code>, the <code>.cpp</code> adapter and implementation in <code>cpp_source_globs</code>, and set <code>requires_cxx</code> to true. The final link must use the C++ linker driver or otherwise link the correct C++ runtime. A C-only linker invocation may compile all objects successfully but fail at the final link because C++ standard-library symbols are unresolved.</p>
+<h1 id="33-native-build-linker-and-cross-compilation-contract">33. Native build, linker, and cross-compilation contract</h1>
+<p>Native code generation and final executable linking are separate operations. The selected object format, target triple, compiler driver, sysroot, and libraries must agree.</p>
+<h2 id="33-1-host-build">33.1 Host build</h2>
+<pre><code class="language-bash">paliz check main.pali
+paliz build main.pali --cc clang --cxx clang++ -O 2 -o build/app
+</code></pre>
+<p>Use the C compiler for C translation units and the C++ compiler for C++ translation units. The final link driver must be compatible with every object and library in the link. When C++ sources are present, choose a C++-capable final link path so its runtime is linked.</p>
+<h2 id="33-2-cross-compilation">33.2 Cross compilation</h2>
+<p>A cross build requires more than a target triple. The following must describe the same target:</p>
+<ol>
+<li>PalizScript/LLVM target triple;</li>
+<li>Clang or GCC C compiler;</li>
+<li>C++ compiler, if the package contains C++;</li>
+<li>sysroot and target headers;</li>
+<li>target library directories and prebuilt archives;</li>
+<li>linker and runtime libraries.</li>
+</ol>
+<p>Example:</p>
+<pre><code class="language-bash">psbridge lib/netkit/include/netkit.h \
+  --name netkit \
+  --target aarch64-linux-gnu \
+  --sysroot /opt/sysroots/aarch64
+
+paliz build main.pali \
+  --cc aarch64-linux-gnu-gcc \
+  --cxx aarch64-linux-gnu-g++ \
+  --target-triple aarch64-linux-gnu \
+  --sysroot /opt/sysroots/aarch64 \
+  -o build/app-aarch64
+</code></pre>
+<p>The target used by PSBridge must match the target used by the PalizScript build. A host library must not be linked into a cross-target executable merely because its filename matches the expected library name.</p>
+<h2 id="33-3-verify-the-emitted-object">33.3 Verify the emitted object</h2>
+<p><code>--compile-only</code> is useful to isolate LLVM object generation from the linker. Inspect the object architecture with the platform's object inspection tools before attempting a final link. Successful object emission does not verify the target C runtime, linker scripts, startup files, or availability of every imported system library.</p>
+<h1 id="34-declarative-packet-monitor-runtime-model-and-constraints">34. Declarative packet monitor: runtime model and constraints</h1>
+<p>The <code>monitor</code> declaration is a passive capture/report feature. It is not a firewall policy engine and does not drop, reject, rewrite, or inject network traffic.</p>
+<h2 id="34-1-compilation-and-capture-sequence">34.1 Compilation and capture sequence</h2>
+<p>The compiler validates the supported predicate grammar and lowers it to a BPF filter expression. The C capture adapter uses libpcap/Npcap to compile the filter and install it with <code>pcap_setfilter</code> before reading packets. The capture backend and operating system decide which packets are visible to the selected interface.</p>
+<p>The <code>monitor</code> block generates the program entry point. Do not also declare a separate <code>start</code> block in the same compilation unit. This release accepts one monitor block, one <code>where</code> line, and one string <code>report</code> action.</p>
+<h2 id="34-2-interface-and-visibility">34.2 Interface and visibility</h2>
+<p><code>on "default"</code> chooses the first non-loopback interface returned by the capture library. A platform-specific interface name may be supplied instead. The monitor does not enable promiscuous mode. Packets not delivered by the interface or capture backend cannot be observed by the program.</p>
+<p>Capture usually requires elevated privileges or platform-specific permissions. Install libpcap development files on Linux, libpcap through the package manager on macOS, or Npcap and its SDK on Windows. The Windows capture adapter loads <code>wpcap.dll</code> at runtime.</p>
+<h2 id="34-3-predicate-limits">34.3 Predicate limits</h2>
+<p>The current predicate implementation is IPv4-only. It supports source/destination addresses, TCP/UDP/ICMP protocol names, and the documented port fields. Atoms are joined with <code>and</code>. <code>or</code>, parentheses, negation, port ranges, IPv6 predicates, stateful flow conditions, and arbitrary BPF expressions are not accepted by the native syntax translator.</p>
+<p>A port predicate is meaningful for TCP/UDP traffic. The report string is emitted when the capture adapter returns a packet matching the compiled filter; it does not represent a guarantee that every packet on the physical network is visible to the process.</p>
+<h1 id="35-backend-and-interoperability-capability-matrix">35. Backend and interoperability capability matrix</h1>
+<p>The table summarizes the documented implementation boundaries of PalizScript 0.14.0. It is not a promise that every operating-system/compiler combination has been tested.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Current behavior</th>
+<th>Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native <code>.pali</code> user-space code</td>
+<td>Direct LLVM IR and native object generation</td>
+<td>Requires an LLVM target backend present in the installed llvmlite build</td>
+</tr>
+<tr>
+<td>Final executable link</td>
+<td>GCC or Clang system linker driver</td>
+<td>Toolchain, runtime, startup files, and system libraries must match the target</td>
+</tr>
+<tr>
+<td>Imported C implementation</td>
+<td>Compiled as separate C translation units</td>
+<td>Must use compatible target headers, defines, and ABI</td>
+</tr>
+<tr>
+<td>Imported C++ implementation</td>
+<td>Compiled as separate C++ translation units</td>
+<td>Requires a C++ compiler/runtime; expose a C ABI adapter to PalizScript</td>
+</tr>
+<tr>
+<td>C Header binding</td>
+<td>Clang AST based <code>.psbind</code> generation for supported declarations</td>
+<td>Unsupported declarations are skipped/reported or require a wrapper</td>
+</tr>
+<tr>
+<td>C bit-fields and unions in LLVM lowering</td>
+<td>Not fully supported by the direct LLVM backend</td>
+<td>The C compatibility backend or a wrapper may be needed</td>
+</tr>
+<tr>
+<td>Some by-value C aggregate ABI cases</td>
+<td>Not mapped by every LLVM ABI path</td>
+<td>Use the compatibility C backend where documented</td>
+</tr>
+<tr>
+<td>Raw <code>unsafe</code> C blocks</td>
+<td>Not emitted by the direct LLVM backend</td>
+<td>Move native code to an imported C/C++ source file</td>
+</tr>
+<tr>
+<td>Linux kernel modules</td>
+<td>C/Kbuild compatibility route</td>
+<td>Not emitted by the user-space LLVM backend</td>
+</tr>
+<tr>
+<td>Packet <code>monitor</code></td>
+<td>Passive IPv4 capture/report through libpcap/Npcap</td>
+<td>Not a blocking firewall; visibility depends on interface and capture permissions</td>
+</tr>
+<tr>
+<td>Self-hosting</td>
+<td>Not self-hosting in this release</td>
+<td>Frontend and CLI are Python-based</td>
+</tr>
+</tbody>
+</table>
+<p>The compatibility C backend is retained for migration and ABI/language constructs not yet lowered through the direct LLVM backend. It is a distinct compilation path, not evidence that the LLVM backend supports the same constructs.</p>
+<h1 id="36-release-and-production-validation-checklist">36. Release and production validation checklist</h1>
+<p>Before distributing a PalizScript application or a native package, validate the entire chain rather than relying on a successful syntax check alone.</p>
+<h2 id="36-1-source-and-language-checks">36.1 Source and language checks</h2>
+<ul>
+<li>Run <code>paliz check</code> on the exact <code>.pali</code> files used for the build.</li>
+<li>Confirm every imported package name matches its local package directory and manifest name.</li>
+<li>Review compiler diagnostics and the generated <code>.psbind</code> report for skipped declarations.</li>
+<li>Keep C ABI declarations and implementation headers synchronized.</li>
+</ul>
+<h2 id="36-2-abi-and-native-dependency-checks">36.2 ABI and native dependency checks</h2>
+<ul>
+<li>Confirm the PSBridge target triple, PalizScript target triple, compiler target, and sysroot match.</li>
+<li>Confirm C and C++ sources use the intended compilers.</li>
+<li>Check that static/shared libraries and their transitive dependencies exist for the same target.</li>
+<li>Review pointer ownership, callback lifetime, thread-safety, and allocator requirements from the native library's own documentation.</li>
+<li>Rebuild package binaries when public headers, defines, compiler ABI, or target configuration changes.</li>
+</ul>
+<h2 id="36-3-runtime-checks">36.3 Runtime checks</h2>
+<ul>
+<li>Run tests on the actual target system or a compatible execution environment.</li>
+<li>Test error returns and null-handle paths, not only the success path.</li>
+<li>Test release and debug builds where the native dependency has configuration-specific behavior.</li>
+<li>For packet monitoring, verify capture permissions and interface visibility; do not infer that a passive monitor enforces a firewall policy.</li>
+</ul>
+<h2 id="36-4-what-a-successful-build-proves">36.4 What a successful build proves</h2>
+<p>A successful <code>paliz build</code> proves that the selected frontend/backend accepted the source and that the configured toolchain completed the requested build operation. It does not automatically prove memory safety, thread safety, correctness of every foreign declaration, full C/C++ API coverage, portability to other operating systems, or runtime compatibility with a different ABI. Those properties require separate tests and review.</p>
+<hr/>
+<p><strong>Documentation status:</strong> This expanded reference describes the PalizScript 0.14.0 implementation. The additional chapters clarify the compiler, package, ABI, and runtime contracts; they do not imply that planned or unsupported features have been implemented.</p>
+
+<hr />
+<p><strong>PalizScript — High-Level Expression. Low-Level Control.</strong></p>
+<p><em>Based on a Love Story.</em></p>
+</main>
+</div>
+<div class="footer">PalizScript v0.14.0 · Expanded GitHub Edition · 36 Chapters · Updated 2026-12-06 · Based on a Love Story.</div>
+<button class="print-button" onclick="window.print()">Print / Save PDF</button>
+</body></html>
